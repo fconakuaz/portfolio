@@ -150,3 +150,24 @@ html:not(.anim) [data-scene] > div { position: static; height: auto; padding-blo
 .prose :not(pre) > code { font-size: 0.9em; padding: 0.15em 0.4em; border-radius: 6px; background: color-mix(in oklab, var(--color-white) 8%, transparent); }
 .prose pre { overflow-x: auto; padding: 1.1em 1.3em; border-radius: 14px; font-size: 0.9rem; line-height: 1.6; border: 1px solid color-mix(in oklab, var(--color-white) 10%, transparent); }
 .prose img { border-radius: 14px; }
+
+/* Escena de órbita: una tarjeta visible a la vez (con animación). */
+.orbit-card {
+  position: absolute;
+  inset: 0 0 auto 0;
+}
+html.anim .orbit-card:not([data-active]) {
+  opacity: 0;
+  visibility: hidden;
+}
+/* Sin JS o con movimiento reducido: la escena no se fija y se ven todas las tarjetas. */
+html:not(.anim) [data-scene="orbit"] { height: auto !important; }
+html:not(.anim) [data-scene="orbit"] > div { position: static; height: auto; }
+html:not(.anim) .orbit-card { position: static; margin-bottom: 2.5rem; }
+html:not(.anim) [data-orbit-cards] { min-height: 0; }
+html:not(.anim) [data-orbit-steps] { display: none; }
+
+/* Sellos destacados (logro principal / IA generativa) con brillo */
+.highlight-badge { position: relative; isolation: isolate; color: #0b0b10; }
+.highlight-achievement { background: linear-gradient(90deg, #fde68a, #fbbf24); box-shadow: 0 0 24px rgba(251, 191, 36, 0.45); }
+.highlight-ai { background: linear-gradient(90deg, #f9a8d4, #a78bfa); box-shadow: 0 0 24px rgba(244, 114, 182, 0.45); }

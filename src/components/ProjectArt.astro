@@ -54,7 +54,9 @@ const hours = [0.7, 0.9, 0.55, 1, 0.8];
             <path d="M160 88 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill={accent} />
           </g>
           {[[52, 60, 1], [262, 52, 0.8], [56, 150, 0.6], [270, 146, 1], [222, 96, 0.5], [96, 108, 0.5]].map(([x, y, s]) => (
-            <path data-twinkle transform={`translate(${x} ${y}) scale(${s})`} d="M0 -10 L3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3z" fill="#fff" />
+            <g transform={`translate(${x} ${y}) scale(${s})`}>
+              <path data-twinkle d="M0 -10 L3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3z" fill="#fff" style="transform-box: fill-box; transform-origin: center" />
+            </g>
           ))}
           <rect x="112" y="170" width="96" height="10" rx="5" fill="rgba(255,255,255,.1)" />
           <rect data-progress x="112" y="170" width="70" height="10" rx="5" fill={accent} />

@@ -106,6 +106,8 @@ export interface Project {
   featured?: boolean;
   /** Sello corto sobre el proyecto (logro, tecnología clave…). */
   badge?: L;
+  /** Resalta el sello: logro principal o IA generativa. */
+  highlight?: "achievement" | "ai";
   /** Captura real (en /public/projects) o ilustración generada. */
   image?: { src: string; depth?: string; alt: L };
   art?: "time" | "rewards" | "ops";
@@ -120,6 +122,7 @@ export const PROJECTS: Project[] = [
   {
     name: "LOGRA",
     featured: true,
+    highlight: "achievement",
     badge: { es: "Logro principal · Pacto Mundial México (ONU)", en: "Main achievement · UN Global Compact Mexico" },
     image: {
       src: "/projects/logra.webp",
@@ -135,6 +138,7 @@ export const PROJECTS: Project[] = [
   {
     name: "What2Eat",
     featured: true,
+    highlight: "ai",
     badge: { es: "IA generativa · Gemini 2.0 Flash", en: "Generative AI · Gemini 2.0 Flash" },
     image: {
       src: "/projects/what2eat.webp",
@@ -150,7 +154,10 @@ export const PROJECTS: Project[] = [
   },
   {
     name: "MyRewards",
-    art: "rewards",
+    image: {
+      src: "/projects/myrewards.webp",
+      alt: { es: "Tienda interna MyRewards con productos canjeables por puntos", en: "MyRewards internal store with products redeemable for points" },
+    },
     badge: { es: "eCommerce interno", en: "Internal eCommerce" },
     description: {
       es: "Tienda interna con Next.js y NestJS sobre SQL Server. Optimicé la arquitectura y las consultas: el catálogo carga un 30% más rápido.",
@@ -305,6 +312,9 @@ export const t = {
     otherProjects: "Otros productos internos en Softtek",
     sourceCode: "Código",
     visitSite: "Ver sitio",
+    orbitKicker: "Proyectos · desliza para recorrerlos",
+    orbitTitle: "Del diseño a producción.",
+    orbitCore: "PROYECTOS",
     navLabel: "Principal",
     blogTitle: "Blog",
     blogDescription: "Notas de Francisco Acosta sobre ingeniería de software, arquitectura, liderazgo técnico, IA y nube.",
@@ -316,8 +326,6 @@ export const t = {
     verify: "Verificar",
     testimonialTitle: "Lo que dicen de mí",
     testimonialSource: "Recomendación en LinkedIn",
-    zoomKicker: "Logro principal · Pacto Mundial México (ONU)",
-    zoomTitle: "Del diseño a producción.",
     themeLabel: "Cambiar tema claro/oscuro",
     statCompanies: "empresas",
     statDegree: "maestría en redes y sistemas",
@@ -379,6 +387,9 @@ export const t = {
     otherProjects: "Other internal products at Softtek",
     sourceCode: "Source code",
     visitSite: "Visit site",
+    orbitKicker: "Projects · scroll to explore",
+    orbitTitle: "From design to production.",
+    orbitCore: "PROJECTS",
     navLabel: "Main",
     blogTitle: "Blog",
     blogDescription: "Notes by Francisco Acosta on software engineering, architecture, technical leadership, AI and cloud.",
@@ -390,8 +401,6 @@ export const t = {
     verify: "Verify",
     testimonialTitle: "What people say",
     testimonialSource: "LinkedIn recommendation",
-    zoomKicker: "Main achievement · UN Global Compact Mexico",
-    zoomTitle: "From design to production.",
     themeLabel: "Toggle light/dark theme",
     statCompanies: "companies",
     statDegree: "master's degree in networks & systems",
