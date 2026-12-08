@@ -10,7 +10,18 @@ const idle = () =>
     "requestIdleCallback" in window ? requestIdleCallback(() => r(), { timeout: 2500 }) : setTimeout(r, 1200),
   );
 
+// Espera a que la primera imagen esté cerca de la pantalla (~1 pantalla antes):
+// así la librería (~290 KB) no se descarga si el visitante no llega a esa sección.
+const near = (el: Element) =>
+  new Promise<void>((r) => {
+    const o = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { o.disconnect(); r(); }
+    }, { rootMargin: "100% 0px" });
+    o.observe(el.closest("section") ?? el);
+  });
+
 if (imgs.length && !reduce && window.isSecureContext) {
+  await near(imgs[0]);
   await idle();
   const { defineImgAutoParallax } = await import("img-auto-parallax");
   defineImgAutoParallax();

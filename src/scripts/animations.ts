@@ -1,4 +1,4 @@
-import { animate, createDraggable, createLayout, createTimeline, onScroll, scrambleText, splitText, stagger, svg } from "animejs";
+import { animate, createLayout, createTimeline, onScroll, scrambleText, splitText, stagger, svg } from "animejs";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const root = document.documentElement;
@@ -871,72 +871,6 @@ if (!reduce) {
     onView(certList, () => animate(cards, { opacity: [0, 1], translateY: [20, 0], scale: [0.95, 1], duration: 600, delay: stagger(70), ease: "outExpo" }), 0.15);
   }
 
-  // --- Habilidades: teclado mecánico ---
-  const kb = document.querySelector<HTMLElement>("[data-keyboard]");
-  if (kb) {
-    const keys = $$("[data-kb-key], [data-kb-fn]", kb);
-    const press = (cap: Element, color?: string) => {
-      animate(cap, { translateY: [{ to: 3, duration: 70 }, { to: 0, duration: 260, ease: "outBack(3)" }] });
-      if (color) animate(cap, { boxShadow: [`0 0 0 1px ${color}, 0 0 18px ${color}66`, "0 0 0 0 transparent"], duration: 700, ease: "outQuad" });
-    };
-
-    // Entrada: las filas caen en su lugar, tecla por tecla.
-    animate(keys, { opacity: 0, duration: 0 });
-    onView(kb, () => {
-      animate(keys, { opacity: [0, 1], translateY: [-18, 0], duration: 500, delay: stagger(12), ease: "outBack(1.8)" });
-      animate("[data-kb-led]", { opacity: [1, 0.25], duration: 700, alternate: true, loop: true, ease: "inOutSine" });
-      // Tecleo automático: teclas al azar se presionan como si alguien escribiera.
-      const typing = animate($$("[data-kb-key] [data-kb-cap]", kb), {
-        translateY: [{ to: 3, duration: 70 }, { to: 0, duration: 200 }],
-        delay: stagger(140, { from: "random" }),
-        loop: true,
-        loopDelay: 600,
-        ease: "outQuad",
-      });
-      whileVisible(kb, [typing]);
-      // Mientras el usuario juega con el teclado, el tecleo automático se pausa.
-      kb.addEventListener("pointerenter", () => typing.pause());
-      kb.addEventListener("pointerleave", () => typing.play());
-    }, 0.2);
-
-    // Hover: la tecla se hunde.
-    $$("[data-kb-key]", kb).forEach((k) => k.addEventListener("pointerenter", () => press(k.firstElementChild!, getComputedStyle(k).getPropertyValue("--k"))));
-
-    // Tecla de categoría: su fila se enciende en onda.
-    $$<HTMLButtonElement>("[data-kb-fn]", kb).forEach((fn) =>
-      fn.addEventListener("click", () => {
-        const row = kb.querySelector(`[data-kb-row="${fn.dataset.kbFn}"]`)!;
-        const color = getComputedStyle(fn).getPropertyValue("--k");
-        press(fn.firstElementChild!);
-        animate($$("[data-kb-key] [data-kb-cap]", row), {
-          translateY: [{ to: 3, duration: 80 }, { to: 0, duration: 300, ease: "outBack(3)" }],
-          boxShadow: [`0 0 0 1px ${color}, 0 0 18px ${color}88`, "0 0 0 0 transparent"],
-          delay: stagger(55),
-        });
-      }),
-    );
-
-    // Arrastrables: al soltar, regresan a su lugar con rebote elástico.
-    keys.forEach((k) => {
-      const drag = createDraggable(k, {
-        releaseStiffness: 120,
-        onGrab: () => { k.style.zIndex = "20"; animate(k.firstElementChild!, { scale: 1.12, rotate: -4, duration: 250, ease: "outBack(2)" }); },
-        onRelease: (d) => {
-          d.stop();
-          const proxy = { x: d.x, y: d.y };
-          animate(proxy, {
-            x: 0, y: 0, duration: 900, ease: "outElastic(1, .45)",
-            onUpdate: () => { d.setX(proxy.x, true); d.setY(proxy.y, true); },
-            onComplete: () => (k.style.zIndex = ""),
-          });
-          animate(k.firstElementChild!, { scale: 1, rotate: 0, duration: 500, ease: "outElastic(1, .5)" });
-        },
-      });
-      // Un clic sin arrastre en una tecla de categoría sigue funcionando como botón.
-      void drag;
-    });
-  }
-
   // --- Contacto: titular que reacciona al cursor, radar y correo que se descifra ---
   const contact = document.querySelector<HTMLElement>("[data-contact]");
   if (contact) {
@@ -1063,24 +997,6 @@ if (!reduce) {
     };
     onView(group, () => animate(items, { duration: 600, ...params[kind ?? "up"] }));
   });
-
-  // --- Chips dentro de tarjetas ---
-  $$("[data-chips]").forEach((group) => {
-    const items = $$("li", group);
-    animate(items, { opacity: 0, duration: 0 });
-    onView(group, () => animate(items, { opacity: [0, 1], scale: [0.7, 1], duration: 600, ease: "outBack", delay: stagger(40) }));
-  });
-
-  // --- Línea de la timeline ---
-  const line = document.querySelector<HTMLElement>("[data-tline]");
-  if (line) {
-    line.style.transformOrigin = "top";
-    animate(line, {
-      scaleY: [0, 1],
-      ease: "linear",
-      autoplay: onScroll({ target: line, enter: "bottom-=200 top", leave: "top+=200 bottom", sync: 0.5 }),
-    });
-  }
 
   // --- Contadores ---
   $$("[data-count]").forEach((el) => {

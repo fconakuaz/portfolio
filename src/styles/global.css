@@ -191,17 +191,6 @@ html.anim [data-agent-tabs] { display: flex; }
 .certs.is-list .cert { align-items: center; padding-block: 0.75rem; }
 .certs.is-list .cert-mark { width: 2.25rem; height: 2.25rem; }
 
-/* Teclado de habilidades: tecla = contenedor arrastrable, cap = parte que se hunde */
-.kb-key { display: inline-flex; touch-action: none; cursor: grab; border-radius: 0.6rem; background: color-mix(in oklab, var(--color-white) 4%, #000 60%); padding-bottom: 4px; }
-.kb-key:active { cursor: grabbing; }
-.kb-cap { display: flex; align-items: center; gap: 0.45rem; width: 100%; border-radius: 0.55rem; padding: 0.5rem 0.8rem; font-size: 0.85rem; line-height: 1.2; white-space: nowrap;
-  background: color-mix(in oklab, var(--color-white) 7%, var(--color-neutral-900)); color: var(--color-white);
-  border: 1px solid color-mix(in oklab, var(--color-white) 10%, transparent); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-white) 12%, transparent); }
-.kb-dot { width: 6px; height: 6px; border-radius: 999px; flex: none; }
-.kb-fn .kb-cap { border-color: transparent; }
-:root[data-theme="light"] .kb-key { background: #d6d3d1; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .kb-key { background: #d6d3d1; } }
-
 /* Tablero split-flap: cada letra es una paleta */
 .flap { display: inline-block; min-width: 0.72em; margin: 0 0.06em 0.12em 0; padding: 0.06em 0.08em; text-align: center; border-radius: 0.14em;
   background: linear-gradient(180deg, #1c1c22 0 49%, #000 49% 51%, #17171c 51%); color: #fde68a;
@@ -209,13 +198,6 @@ html.anim [data-agent-tabs] { display: flex; }
 .board-icon { color: var(--color-amber-200); background: color-mix(in oklab, var(--color-amber-200) 12%, transparent); }
 .board-tile[aria-pressed="true"] { border-color: var(--color-amber-200); background: color-mix(in oklab, var(--color-amber-200) 10%, transparent); color: var(--color-white); }
 .board-tile[aria-pressed="true"] .board-icon { background: var(--color-amber-200); color: #0b0b10; }
-
-/* Habilidades en tipografía grande */
-.sk-title { color: color-mix(in oklab, var(--color-white) 22%, transparent); transition: color .4s; }
-.sk-row:hover .sk-title { color: color-mix(in oklab, var(--color-white) 55%, transparent); }
-.sk-row[data-open] .sk-title { color: var(--color-white); }
-.sk-row[data-open] .sk-title::after { content: "."; color: var(--sk); }
-html.anim .sk-row:not([data-open]) .sk-items { display: none; }
 
 /* Escenas del tablero de liderazgo: solo la activa es visible */
 [data-board-svg] [data-scene] { opacity: 0; transition: opacity .35s; }
