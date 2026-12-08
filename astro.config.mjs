@@ -36,13 +36,13 @@ const hasPublishedPosts = await (async () => {
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://francisco-acosta.vercel.app",
+  site: "https://pacoacosta.dev",
   trailingSlash: "always",
   integrations: [
     stripDepthModels,
     sitemap({
       // La raíz solo redirige por idioma; el blog vacío no se indexa.
-      filter: (page) => page !== "https://francisco-acosta.vercel.app/" && (hasPublishedPosts || !page.includes("/blog/")),
+      filter: (page) => page !== "https://pacoacosta.dev/" && (hasPublishedPosts || !page.includes("/blog/")),
       i18n: { defaultLocale: "es", locales: { es: "es-MX", en: "en-US" } },
     }),
   ],

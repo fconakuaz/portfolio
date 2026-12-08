@@ -94,7 +94,7 @@ src/
 ├─ styles/global.css     # Tailwind, tema claro y utilidades
 └─ pages/                # /, /es/, /en/, /[lang]/blog/, /[lang]/rss.xml, /llms.txt
 public/                  # favicon, foto, capturas y mapas de profundidad
-scripts/                 # Herramientas locales (mapas de profundidad, imágenes OG)
+scripts/                 # Herramientas locales (mapas de profundidad, íconos e imágenes para compartir)
 vercel.json              # Redirección por idioma y headers de seguridad
 ```
 
@@ -150,7 +150,7 @@ Lo que ya viene incluido:
 | --- | --- |
 | Títulos y descripciones por página, canonical y `hreflang` ES/EN | `src/layouts/Layout.astro` |
 | JSON-LD: `WebSite`, `ProfilePage`, `Person` (con estudios, certificaciones y habilidades) y `BlogPosting` | `src/lib/seo.ts` |
-| Imágenes para redes de 1200×630 por idioma | `public/og/` (`pnpm og` las regenera) |
+| Favicon, íconos de app (iOS/Android, maskable) e imágenes para compartir 1200×630 en JPG | `public/` y `public/og/` (`pnpm brand` los regenera desde `favicon.svg` e `icon.svg`) |
 | Sitemap con alternativas por idioma (excluye la redirección y el blog vacío) | `@astrojs/sitemap` en `astro.config.mjs` |
 | `robots.txt`, `humans.txt` y `site.webmanifest` | `public/` |
 | `llms.txt` para buscadores con IA, generado desde tus datos | `src/pages/llms.txt.ts` |
@@ -198,7 +198,7 @@ Ideas de temas que posicionan bien para tu perfil:
 
 1. Importa el repositorio en [Vercel](https://vercel.com/new); detecta Astro automáticamente.
 2. Build `pnpm build` · Output `dist`. Las variables de entorno son opcionales (ver `.env.example`).
-3. Si usas un dominio propio, actualiza `site` en `astro.config.mjs`, `SITE.url` en `src/i18n/data.ts` y `public/robots.txt`.
+3. Dominio: `pacoacosta.dev` (configurado en `astro.config.mjs`, `src/i18n/data.ts`, `public/robots.txt` y `scripts/brand.mjs`).
 
 Cada push a `master` pasa por CI (`.github/workflows/ci.yml`): auditoría, chequeo de tipos y build.
 

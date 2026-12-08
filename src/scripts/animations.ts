@@ -84,7 +84,9 @@ if (career) {
   const yearEl = career.querySelector<HTMLElement>("[data-career-year]")!;
   const bars = $$("[data-track]", career);
   const names = $$("[data-track-name]", career);
-  const params = Object.fromEntries($$("[data-param]", career).map((el) => [el.dataset.param!, el]));
+  // Cada parámetro puede aparecer dos veces (panel de escritorio y bloque móvil).
+  const paramEls = $$("[data-param]", career);
+  const setParam = (k: string, v: string) => paramEls.filter((el) => el.dataset.param === k).forEach((el) => (el.textContent = v));
   const playBtn = career.querySelector<HTMLButtonElement>("[data-career-play]")!;
   const state = { m: SPAN };
   let lastActive = -2;
@@ -108,12 +110,12 @@ if (career) {
     names.forEach((n, i) => (n.style.opacity = i === active ? "1" : "0.6"));
     const bar = bars[active];
     if (bar) {
-      params.company && (params.company.textContent = bar.dataset.company!);
-      params.role && (params.role.textContent = bar.dataset.role!);
-      params.period && (params.period.textContent = bar.dataset.period!);
-      params.dur && (params.dur.textContent = bar.dataset.dur!);
-      params.stack && (params.stack.textContent = bar.dataset.stack || "—");
-      if (!reduce) animate(Object.values(params), { opacity: [0.2, 1], translateX: [-6, 0], duration: 350, delay: stagger(40) });
+      setParam("company", bar.dataset.company!);
+      setParam("role", bar.dataset.role!);
+      setParam("period", bar.dataset.period!);
+      setParam("dur", bar.dataset.dur!);
+      setParam("stack", bar.dataset.stack || "—");
+      if (!reduce) animate(paramEls, { opacity: [0.2, 1], translateX: [-6, 0], duration: 350, delay: stagger(30) });
     }
   };
 
@@ -408,6 +410,92 @@ if (board) {
 
   items.forEach((b, i) => b.addEventListener("click", () => { auto = false; bar?.pause(); progress.style.scale = "0 1"; show(i); }));
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? startBar() : bar?.pause(); }, { threshold: 0.4 }).observe(board);
+}
+
+// --- Habilidades: instrumento circular + rodillo de una tecnología a la vez ---
+const reel = document.querySelector<HTMLElement>("[data-reel]");
+if (reel) {
+  const seq: { name: string; g: number }[] = JSON.parse(reel.dataset.sequence!);
+  const colors: string[] = JSON.parse(reel.dataset.colors!);
+  const titles: string[] = JSON.parse(reel.dataset.titles!);
+  const N = seq.length;
+  const word = reel.querySelector<HTMLElement>("[data-reel-word]")!;
+  const cat = reel.querySelector<HTMLElement>("[data-reel-cat]")!;
+  const count = reel.querySelector<SVGTextElement>("[data-reel-count]")!;
+  const marker = reel.querySelector<SVGCircleElement>("[data-reel-marker]")!;
+  const ticks = $$<SVGLineElement>("[data-reel-tick]", reel);
+  const arcs = $$<SVGPathElement>("[data-reel-arc]", reel);
+  const firstOf = (g: number) => seq.findIndex((x) => x.g === g);
+  const pos = { k: 0.5 }; // posición del marcador, en "tecnologías"
+  let i = 0;
+  let timer: number | undefined;
+  let visible = false;
+
+  const placeMarker = () => {
+    const a = ((pos.k / N) * 360 - 90) * (Math.PI / 180);
+    marker.setAttribute("cx", String(150 + 132 * Math.cos(a)));
+    marker.setAttribute("cy", String(150 + 132 * Math.sin(a)));
+  };
+  const paint = () => {
+    const { g } = seq[i];
+    count.textContent = String(i + 1).padStart(2, "0");
+    cat.textContent = `${String(g + 1).padStart(2, "0")} · ${titles[g]}`;
+    cat.style.color = colors[g];
+    marker.setAttribute("fill", colors[g]);
+    ticks.forEach((t, k) => t.setAttribute("opacity", k < i ? "0.6" : k === i ? "1" : "0.18"));
+    arcs.forEach((a, k) => a.setAttribute("stroke-opacity", k === g ? "1" : "0.35"));
+  };
+  const roll = (next: number) => {
+    const prevG = seq[i].g;
+    i = next;
+    const { name, g } = seq[i];
+    // Con movimiento reducido el contenido cambia igual, pero sin animación.
+    if (reduce) { word.textContent = name; word.style.color = colors[g]; pos.k = i + 0.5; placeMarker(); paint(); return; }
+    // Marcador: avanza por el anillo (al dar la vuelta, completa el círculo).
+    const target = i + 0.5 < pos.k ? i + 0.5 + N : i + 0.5;
+    animate(pos, { k: target, duration: 650, ease: "inOutQuart", onUpdate: placeMarker, onComplete: () => { pos.k = i + 0.5; } });
+    animate(ticks[i], { opacity: [0.18, 1], duration: 300 });
+    // Rodillo: la palabra sube y sale; la nueva entra desde abajo.
+    animate(word, {
+      translateY: ["0%", "-110%"], duration: 220, ease: "inQuad",
+      onComplete: () => {
+        word.textContent = name;
+        word.style.color = colors[g];
+        animate(word, { translateY: ["110%", "0%"], duration: 420, ease: "outBack(1.6)" });
+      },
+    });
+    if (g !== prevG) {
+      animate(cat, { opacity: [0, 1], translateY: [8, 0], duration: 400, ease: "outExpo" });
+      animate(arcs[g], { strokeWidth: [7, 12, 7], duration: 600, ease: "outQuad" });
+    }
+    paint();
+  };
+  const tick = () => {
+    window.clearTimeout(timer);
+    if (!visible) return;
+    timer = window.setTimeout(() => { roll((i + 1) % N); tick(); }, reduce ? 2200 : 1300);
+  };
+  placeMarker();
+  paint();
+  if (!reduce) {
+    const arcDraw = svg.createDrawable(arcs);
+    animate(arcDraw, { draw: "0 0", duration: 0 });
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting) return;
+      o.disconnect();
+      animate(arcDraw, { draw: ["0 0", "0 1"], duration: 900, delay: stagger(120), ease: "inOutQuart" });
+    }, { threshold: 0.3 }).observe(reel);
+  }
+  // Solo avanza mientras está en pantalla (umbral bajo: en móvil el bloque es alto).
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? tick() : window.clearTimeout(timer); }, { threshold: 0.25 }).observe(reel);
+  // Clic en un arco: salta al inicio de esa categoría.
+  arcs.forEach((a, g) => a.addEventListener("click", () => { roll(firstOf(g)); tick(); }));
+
+  // Lista plegada: al abrirse, las columnas aparecen escalonadas.
+  const all = document.querySelector<HTMLDetailsElement>("[data-reel-all]");
+  all?.addEventListener("toggle", () => {
+    if (all.open && !reduce) animate($$("[data-reel-col]", all), { opacity: [0, 1], translateY: [10, 0], duration: 450, delay: stagger(60), ease: "outExpo" });
+  });
 }
 
 /* =========================================================================

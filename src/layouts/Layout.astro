@@ -27,7 +27,7 @@ const {
   path = `/${lang}/`,
   alternates = { es: "/es/", en: "/en/" },
   ogType = "profile",
-  image = `/og/og-${lang}.png`,
+  image = `/og/og-${lang}.jpg`,
   noindex = false,
   jsonLd,
   published,
@@ -55,7 +55,8 @@ const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     <script is:inline src="/theme.js"></script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={url} />
     {Object.entries(alternates).map(([l, p]) => <link rel="alternate" hreflang={l} href={abs(p!)} />)}
@@ -72,6 +73,8 @@ const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
     <meta property="og:locale" content={lang === "es" ? "es_MX" : "en_US"} />
     <meta property="og:locale:alternate" content={lang === "es" ? "en_US" : "es_MX"} />
     <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:secure_url" content={abs(image)} />
+    <meta property="og:image:type" content={image.endsWith(".png") ? "image/png" : "image/jpeg"} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${SITE.name} — ${c.role}`} />

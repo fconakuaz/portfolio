@@ -68,7 +68,7 @@ const last = tracks[tracks.length - 1];
       <span class="flex gap-1.5" aria-hidden="true">
         <span class="size-3 rounded-full bg-red-400/80"></span><span class="size-3 rounded-full bg-amber-300/80"></span><span class="size-3 rounded-full bg-emerald-400/80"></span>
       </span>
-      <span class="mx-auto w-full max-w-md truncate rounded-md bg-white/5 px-3 py-1 text-center opacity-60">francisco-acosta.dev / career.timeline</span>
+      <span class="mx-auto w-full max-w-md truncate rounded-md bg-white/5 px-3 py-1 text-center opacity-60">pacoacosta.dev / career.timeline</span>
     </div>
 
     <div class="grid lg:grid-cols-[180px_1fr_290px]">
@@ -138,6 +138,13 @@ const last = tracks[tracks.length - 1];
         ))}
       </dl>
     </div>
+
+    <!-- Parámetros en móvil (versión compacta) -->
+    <dl class="grid grid-cols-2 gap-2 border-t border-white/10 px-4 py-3 lg:hidden">
+      {[["company", c.careerCompany, last.company], ["role", c.careerRole, last.role], ["period", c.careerPeriod, last.period], ["dur", c.careerDuration, last.dur]].map(([k, label, v]) => (
+        <div><dt class="opacity-50">{label}</dt><dd data-param={k} class="mt-0.5 leading-snug text-white">{v}</dd></div>
+      ))}
+    </dl>
 
     <!-- Transporte: controles, año y cifras -->
     <div class="flex flex-wrap items-center gap-2 border-t border-white/10 px-3 py-2.5">

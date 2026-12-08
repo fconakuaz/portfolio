@@ -80,7 +80,7 @@ export function articleGraph(opts: { lang: Lang; url: string; title: string; des
         dateModified: (opts.updated ?? opts.published).toISOString(),
         author: { "@id": PERSON_ID },
         publisher: { "@id": PERSON_ID },
-        image: abs(`/og/og-${opts.lang}.png`),
+        image: abs(`/og/og-${opts.lang}.jpg`),
         keywords: opts.tags?.join(", "),
         isPartOf: { "@id": WEBSITE_ID },
       },

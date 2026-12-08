@@ -2,7 +2,7 @@
 // Regla: no se inventan experiencias, métricas ni certificaciones.
 
 export const SITE = {
-  url: "https://francisco-acosta.vercel.app",
+  url: "https://pacoacosta.dev",
   name: "Francisco Acosta",
   fullName: "Francisco Nakú Acosta Zárate",
   email: "fconakuaz@gmail.com",

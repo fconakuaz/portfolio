@@ -1,16 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Monograma ligado F+A: la barra superior de la F es el vértice de la A
+       y la barra media de la F toca la pierna izquierda de la A. -->
   <defs>
-    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="56" y2="56">
+    <linearGradient id="fa-g" gradientUnits="userSpaceOnUse" x1="10" y1="12" x2="56" y2="54">
       <stop offset="0" stop-color="#fde68a"/>
+      <stop offset=".55" stop-color="#fbbf24"/>
       <stop offset="1" stop-color="#7dd3fc"/>
     </linearGradient>
+    <radialGradient id="fa-bg" cx=".3" cy=".2" r="1">
+      <stop offset="0" stop-color="#1d1d26"/>
+      <stop offset="1" stop-color="#09090c"/>
+    </radialGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="#0b0b10"/>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="13.5" fill="none" stroke="url(#g)" stroke-opacity=".45" stroke-width="3"/>
-  <g fill="none" stroke="url(#g)" stroke-width="6.5" stroke-linejoin="miter" stroke-linecap="square">
-    <path d="M16 48 V18 H29"/>
-    <path d="M16 33 H26"/>
-    <path d="M35 48 L44 19 L53 48" stroke-linejoin="round"/>
-    <path d="M38.6 38 H49.4" stroke-linecap="butt"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#fa-bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="none" stroke="url(#fa-g)" stroke-opacity=".35" stroke-width="1.5"/>
+  <g fill="none" stroke="url(#fa-g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 49V16H39L52 49"/>
+    <path d="M39 16L26 49"/>
+    <path d="M14 32H32.7"/>
+    <path d="M29.9 39.5H48.6" stroke-linecap="butt"/>
   </g>
 </svg>

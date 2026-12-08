@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://francisco-acosta.vercel.app/sitemap-index.xml
+Sitemap: https://pacoacosta.dev/sitemap-index.xml
