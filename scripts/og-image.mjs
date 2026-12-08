@@ -13,8 +13,8 @@ const file = (p) => pathToFileURL(join(root, p)).href;
 const font = file("node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2");
 
 const COPY = {
-  es: { role: "Senior Full Stack Software Engineer · Technical Lead", line: "18+ años creando software · Xalapa, México · Remoto" },
-  en: { role: "Senior Full Stack Software Engineer · Technical Lead", line: "18+ years building software · Xalapa, Mexico · Remote" },
+  es: { role: "Senior Full Stack & AI Software Engineer · Technical Lead", line: "18+ años creando software · Xalapa, México · Remoto" },
+  en: { role: "Senior Full Stack & AI Software Engineer · Technical Lead", line: "18+ years building software · Xalapa, Mexico · Remote" },
 };
 const STACK = ["TypeScript", "React", "Next.js", "NestJS", "Node.js", "AWS", "Azure", "AI agents"];
 

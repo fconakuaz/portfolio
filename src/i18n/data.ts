@@ -271,13 +271,13 @@ const roleWord = {
 export const t = {
   es: {
     htmlLang: "es",
-    title: "Francisco Acosta | Senior Full Stack Engineer y Technical Lead",
+    title: "Francisco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
     description:
       "Ingeniero de software con 18 años de experiencia. Full stack con TypeScript, React, Next.js, Node.js y NestJS. Technical Lead. Disponible para trabajo remoto internacional.",
     nav: { about: "Sobre mí", skills: "Habilidades", cloud: "Nube", experience: "Experiencia", projects: "Proyectos", ai: "IA", leadership: "Liderazgo", contact: "Contacto" },
     skip: "Saltar al contenido",
     hello: "Hola, soy",
-    role: "Senior Full Stack Software Engineer · Technical Lead",
+    role: "Senior Full Stack & AI Software Engineer · Technical Lead",
     tagline: "Diseño y construyo aplicaciones web con TypeScript, React, Next.js y NestJS. Lidero equipos técnicos y desarrollo con IA, agentes y servicios en la nube.",
     availability: "Disponible para trabajo remoto con equipos internacionales (tiempo completo o freelance).",
     location: "Xalapa, Veracruz, México",
@@ -383,13 +383,13 @@ export const t = {
   },
   en: {
     htmlLang: "en",
-    title: "Francisco Acosta | Senior Full Stack Engineer & Technical Lead",
+    title: "Francisco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
     description:
       "Software engineer with 18 years of experience. Full stack with TypeScript, React, Next.js, Node.js and NestJS. Technical Lead. Available for remote work with international teams.",
     nav: { about: "About", skills: "Skills", cloud: "Cloud", experience: "Experience", projects: "Projects", ai: "AI", leadership: "Leadership", contact: "Contact" },
     skip: "Skip to content",
     hello: "Hi, I'm",
-    role: "Senior Full Stack Software Engineer · Technical Lead",
+    role: "Senior Full Stack & AI Software Engineer · Technical Lead",
     tagline: "I design and build web applications with TypeScript, React, Next.js and NestJS. I lead technical teams and build with AI, agents and cloud services.",
     availability: "Available for remote work with international teams (full-time or freelance).",
     location: "Xalapa, Veracruz, Mexico",
