@@ -12,24 +12,24 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const other = lang === "es" ? "en" : "es";
 const showBlog = (await getPosts(lang)).length > 0;
-const path = `/${lang}/mypantry/privacy/`;
+const path = `/${lang}/easy-pantry/privacy/`;
 
 const meta = {
   es: {
-    title: "Política de privacidad de MyPantry — Paco Acosta",
-    heading: "Política de privacidad de MyPantry",
+    title: "Política de privacidad de Easy Pantry — Paco Acosta",
+    heading: "Política de privacidad de Easy Pantry",
     updated: "Última actualización: 8 de diciembre de 2026",
     updatedIso: "2026-12-08",
     description:
-      "Política de privacidad de MyPantry: app para llevar el control de los productos de tu casa sin cuentas, sin servidores y sin conexión a internet.",
+      "Política de privacidad de Easy Pantry: app para llevar el control de los productos de tu casa sin cuentas, sin servidores y sin conexión a internet.",
   },
   en: {
-    title: "MyPantry Privacy Policy — Paco Acosta",
-    heading: "MyPantry Privacy Policy",
+    title: "Easy Pantry Privacy Policy — Paco Acosta",
+    heading: "Easy Pantry Privacy Policy",
     updated: "Last updated: December 8, 2026",
     updatedIso: "2026-12-08",
     description:
-      "MyPantry Privacy Policy: home product tracking app designed to work without accounts, servers or an internet connection.",
+      "Easy Pantry Privacy Policy: home product tracking app designed to work without accounts, servers or an internet connection.",
   },
 }[lang];
 ---
@@ -39,14 +39,14 @@ const meta = {
   title={meta.title}
   description={meta.description}
   path={path}
-  alternates={{ es: "/es/mypantry/privacy/", en: "/en/mypantry/privacy/" }}
+  alternates={{ es: "/es/easy-pantry/privacy/", en: "/en/easy-pantry/privacy/" }}
   ogType="website"
 >
-  <SiteHeader lang={lang} langHref={`/${other}/mypantry/privacy/`} showBlog={showBlog} />
+  <SiteHeader lang={lang} langHref={`/${other}/easy-pantry/privacy/`} showBlog={showBlog} />
   <main id="main" class="mx-auto w-full max-w-3xl px-4 py-20">
     <article>
       <header class="mb-10">
-        <p class="mb-3 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase">MyPantry</p>
+        <p class="mb-3 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase">Easy Pantry</p>
         <h1 class="text-4xl leading-tight font-bold text-balance text-white md:text-5xl">{meta.heading}</h1>
         <p class="mt-4 text-sm italic opacity-70">
           <time datetime={meta.updatedIso}>{meta.updated}</time>
@@ -57,7 +57,7 @@ const meta = {
         lang === "es" ? (
           <div class="prose">
             <p>
-              MyPantry es una app para llevar el control de los productos de tu casa. Está diseñada para funcionar{" "}
+              Easy Pantry es una app para llevar el control de los productos de tu casa. Está diseñada para funcionar{" "}
               <strong>sin cuentas, sin servidores y sin conexión a internet</strong>.
             </p>
 
@@ -71,8 +71,8 @@ const meta = {
 
             <h2>Dónde se guardan</h2>
             <p>
-              Todos los datos se guardan <strong>únicamente en tu dispositivo</strong>. MyPantry no tiene servidores, no
-              requiere cuenta y la versión publicada no tiene permiso de acceso a internet, por lo que no puede enviar
+              Todos los datos se guardan <strong>únicamente en tu dispositivo</strong>. Easy Pantry no tiene servidores,
+              no requiere cuenta y la versión publicada no tiene permiso de acceso a internet, por lo que no puede enviar
               información a ningún lugar.
             </p>
             <p>
@@ -141,7 +141,7 @@ const meta = {
         ) : (
           <div class="prose">
             <p>
-              MyPantry helps you keep track of the products in your home. It is designed to work{" "}
+              Easy Pantry helps you keep track of the products in your home. It is designed to work{" "}
               <strong>without accounts, servers or an internet connection</strong>.
             </p>
             <p>
@@ -149,8 +149,8 @@ const meta = {
               and stores; your shopping list; your preferences; and an optional name used only to greet you.
             </p>
             <p>
-              <strong>Where it's stored:</strong> all data is stored <strong>only on your device</strong>. MyPantry has no
-              servers, requires no account, and the published version has no internet permission, so it cannot send
+              <strong>Where it's stored:</strong> all data is stored <strong>only on your device</strong>. Easy Pantry has
+              no servers, requires no account, and the published version has no internet permission, so it cannot send
               information anywhere. Android's automatic cloud backup is disabled.
             </p>
             <p>
