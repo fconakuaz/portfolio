@@ -1,0 +1,186 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import { LANGS, SITE, type Lang } from "../../../i18n/data";
+import { getPosts } from "../../../lib/blog";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const other = lang === "es" ? "en" : "es";
+const showBlog = (await getPosts(lang)).length > 0;
+const path = `/${lang}/mypantry/privacy/`;
+
+const meta = {
+  es: {
+    title: "Política de privacidad de MyPantry — Paco Acosta",
+    heading: "Política de privacidad de MyPantry",
+    updated: "Última actualización: 8 de diciembre de 2026",
+    updatedIso: "2026-12-08",
+    description:
+      "Política de privacidad de MyPantry: app para llevar el control de los productos de tu casa sin cuentas, sin servidores y sin conexión a internet.",
+  },
+  en: {
+    title: "MyPantry Privacy Policy — Paco Acosta",
+    heading: "MyPantry Privacy Policy",
+    updated: "Last updated: December 8, 2026",
+    updatedIso: "2026-12-08",
+    description:
+      "MyPantry Privacy Policy: home product tracking app designed to work without accounts, servers or an internet connection.",
+  },
+}[lang];
+---
+
+<Layout
+  lang={lang}
+  title={meta.title}
+  description={meta.description}
+  path={path}
+  alternates={{ es: "/es/mypantry/privacy/", en: "/en/mypantry/privacy/" }}
+  ogType="website"
+>
+  <SiteHeader lang={lang} langHref={`/${other}/mypantry/privacy/`} showBlog={showBlog} />
+  <main id="main" class="mx-auto w-full max-w-3xl px-4 py-20">
+    <article>
+      <header class="mb-10">
+        <p class="mb-3 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase">MyPantry</p>
+        <h1 class="text-4xl leading-tight font-bold text-balance text-white md:text-5xl">{meta.heading}</h1>
+        <p class="mt-4 text-sm italic opacity-70">
+          <time datetime={meta.updatedIso}>{meta.updated}</time>
+        </p>
+      </header>
+
+      {
+        lang === "es" ? (
+          <div class="prose">
+            <p>
+              MyPantry es una app para llevar el control de los productos de tu casa. Está diseñada para funcionar{" "}
+              <strong>sin cuentas, sin servidores y sin conexión a internet</strong>.
+            </p>
+
+            <h2>Qué datos maneja la app</h2>
+            <ul>
+              <li>Los productos que agregas (nombre, categoría, icono, notas), sus fechas de compra, precios y tiendas.</li>
+              <li>Tu lista de compras.</li>
+              <li>Tus preferencias (tema, idioma, recordatorios).</li>
+              <li>Un nombre opcional que solo se usa para saludarte.</li>
+            </ul>
+
+            <h2>Dónde se guardan</h2>
+            <p>
+              Todos los datos se guardan <strong>únicamente en tu dispositivo</strong>. MyPantry no tiene servidores, no
+              requiere cuenta y la versión publicada no tiene permiso de acceso a internet, por lo que no puede enviar
+              información a ningún lugar.
+            </p>
+            <p>
+              La app desactiva la copia de seguridad automática de Android para que tus datos no se suban a la nube sin
+              que lo decidas.
+            </p>
+
+            <h2>Qué no hacemos</h2>
+            <ul>
+              <li>No recopilamos ni compartimos datos personales con nadie.</li>
+              <li>No mostramos publicidad.</li>
+              <li>No usamos analíticas, rastreo ni servicios de terceros.</li>
+            </ul>
+
+            <h2>Respaldos</h2>
+            <p>
+              Puedes exportar tus datos a un archivo <code>.json</code> desde Ajustes → Respaldo y guardarlo o compartirlo
+              donde quieras. Ese archivo <strong>no está cifrado</strong>: cualquiera que lo tenga puede leer su
+              contenido, así que guárdalo en un lugar de confianza. La app también puede guardar una copia semanal
+              dentro de su propio almacenamiento en el teléfono; esas copias se borran al desinstalarla.
+            </p>
+
+            <h2>Notificaciones</h2>
+            <p>
+              Los recordatorios son notificaciones locales que programa el propio teléfono. No se usan notificaciones push
+              ni servicios externos.
+            </p>
+
+            <h2>Permisos</h2>
+            <ul>
+              <li>
+                <strong>Notificaciones</strong>: para recordarte cuando un producto está por acabarse.
+              </li>
+              <li>
+                <strong>Ejecutar al iniciar el dispositivo</strong>: para volver a programar los recordatorios después de
+                reiniciar.
+              </li>
+              <li>
+                <strong>Vibración</strong>: para las notificaciones.
+              </li>
+            </ul>
+
+            <h2>Tus derechos y cómo borrar tus datos</h2>
+            <p>
+              Puedes ver, editar, exportar o eliminar todos tus datos desde la app en cualquier momento. Al desinstalar
+              la app se borra toda la información, incluidas las copias automáticas.
+            </p>
+
+            <h2>Menores de edad</h2>
+            <p>La app no recopila datos de nadie, incluidos menores de edad.</p>
+
+            <h2>Cambios a esta política</h2>
+            <p>
+              Si esta política cambia, publicaremos la nueva versión en esta misma página con su fecha de actualización.
+            </p>
+
+            <h2>Contacto</h2>
+            <p>
+              Para cualquier duda sobre privacidad:{" "}
+              <strong>
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              </strong>
+              .
+            </p>
+          </div>
+        ) : (
+          <div class="prose">
+            <p>
+              MyPantry helps you keep track of the products in your home. It is designed to work{" "}
+              <strong>without accounts, servers or an internet connection</strong>.
+            </p>
+            <p>
+              <strong>Data handled:</strong> the products you add (name, category, icon, notes), purchase dates, prices
+              and stores; your shopping list; your preferences; and an optional name used only to greet you.
+            </p>
+            <p>
+              <strong>Where it's stored:</strong> all data is stored <strong>only on your device</strong>. MyPantry has no
+              servers, requires no account, and the published version has no internet permission, so it cannot send
+              information anywhere. Android's automatic cloud backup is disabled.
+            </p>
+            <p>
+              <strong>What we don't do:</strong> we don't collect or share personal data, show ads, or use analytics,
+              tracking or third-party services.
+            </p>
+            <p>
+              <strong>Backups:</strong> you can export your data to a <code>.json</code> file from Settings → Backup.
+              That file is <strong>not encrypted</strong>; keep it somewhere you trust. Weekly automatic copies are
+              stored inside the app's own storage and are deleted when the app is uninstalled.
+            </p>
+            <p>
+              <strong>Notifications:</strong> reminders are local notifications scheduled by your phone. No push
+              notifications or external services are used.
+            </p>
+            <p>
+              <strong>Deleting your data:</strong> you can view, edit, export or delete all your data in the app at any
+              time. Uninstalling the app removes everything.
+            </p>
+            <p>
+              <strong>Contact:</strong>{" "}
+              <strong>
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              </strong>
+              .
+            </p>
+          </div>
+        )
+      }
+    </article>
+  </main>
+  <SiteFooter lang={lang} showBlog={showBlog} />
+</Layout>
