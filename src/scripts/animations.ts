@@ -55,30 +55,47 @@ if (!reduce) {
   );
   animate("[data-caret]", { opacity: [1, 0], duration: 550, loop: true, alternate: true, ease: "steps(1)" });
 
-  // --- Diagramas: cajas y flechas se dibujan al aparecer ---
-  document.querySelectorAll<SVGSVGElement>("[data-diagram]").forEach((d) => {
-    const nodes = d.querySelectorAll("[data-node] rect, [data-node] text");
-    const edges = svg.createDrawable(d.querySelectorAll("[data-edge]"));
-    animate(nodes, { opacity: 0, duration: 0 });
-    animate(edges, { draw: "0 0", duration: 0 });
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      const tl = createTimeline({ defaults: { ease: "outQuad" } });
-      tl.add(nodes, { opacity: [0, 1], scale: [0.9, 1], duration: 400, delay: stagger(90) });
-      tl.add(edges, { draw: ["0 0", "0 1"], duration: 500, delay: stagger(150) }, "-=500");
-    }, { threshold: 0.4 });
-    obs.observe(d);
+  // --- Marquesina de tecnologías ---
+  document.querySelectorAll<HTMLElement>("[data-marquee]").forEach((row) => {
+    const right = row.dataset.marquee === "right";
+    animate(row, {
+      translateX: right ? ["-50%", "0%"] : ["0%", "-50%"],
+      duration: row.children.length * 1400,
+      ease: "linear",
+      loop: true,
+    });
   });
 
-  // --- Portadas: elementos flotando suavemente ---
-  animate("[data-float]", {
-    translateY: [-4, 4],
-    duration: 3000,
-    delay: stagger(400),
-    alternate: true,
-    loop: true,
-    ease: "inOutSine",
+  // --- Ilustraciones de proyectos ---
+  const onView = (el: Element, fn: () => void) => {
+    const o = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      o.disconnect();
+      fn();
+    }, { threshold: 0.3 });
+    o.observe(el);
+  };
+  document.querySelectorAll<HTMLElement>("[data-art]").forEach((art) => {
+    const $ = (q: string) => art.querySelectorAll(q);
+    // Cada ilustración tiene solo algunas piezas: anima únicamente las que existen.
+    const run = (q: string, params: Parameters<typeof animate>[1]) => {
+      const els = $(q);
+      if (els.length) animate(els, params);
+    };
+    for (const el of $("[data-hand-m], [data-hand-h]")) (el as SVGElement).style.transformOrigin = "92px 100px";
+    run("[data-hand-m]", { rotate: 360, duration: 6000, ease: "linear", loop: true });
+    run("[data-hand-h]", { rotate: 360, duration: 72000, ease: "linear", loop: true });
+    for (const el of $("[data-bar]")) (el as SVGElement).style.transformBox = "fill-box";
+    for (const el of $("[data-bar]")) (el as SVGElement).style.transformOrigin = "bottom";
+    run("[data-twinkle]", { opacity: [0.2, 1], scale: [0.6, 1.1], duration: 1200, delay: stagger(220), loop: true, alternate: true, ease: "inOutSine" });
+    run("[data-medal]", { translateY: [-4, 4], duration: 2400, loop: true, alternate: true, ease: "inOutSine" });
+    run("[data-pulse]", { opacity: [1, 0.3], duration: 900, delay: stagger(300), loop: true, alternate: true });
+    onView(art, () => {
+      run("[data-bar]", { scaleY: [0, 1], duration: 900, delay: stagger(90), ease: "outBack" });
+      run("[data-progress]", { width: [0, 70], duration: 1400, ease: "outExpo" });
+      const line = $("[data-chart]");
+      if (line.length) animate(svg.createDrawable(line), { draw: ["0 0", "0 1"], duration: 1600, ease: "inOutQuad", loop: true, loopDelay: 1800 });
+    });
   });
 
   // --- Reveal al hacer scroll ---

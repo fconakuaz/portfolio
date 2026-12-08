@@ -19,26 +19,27 @@ Todo el contenido está en **`src/i18n/data.ts`**:
 | Qué | Constante |
 | --- | --- |
 | Datos de contacto | `SITE` |
-| Habilidades (con estado: producción / personal / aprendiendo) | `SKILL_GROUPS`, `CLOUD_GROUPS`, `AI_GROUPS` |
+| Habilidades, nube/AWS e IA | `SKILL_GROUPS`, `CLOUD`, `AI_GROUPS` |
 | Experiencia laboral | `JOBS` |
-| Proyectos profesionales y personales | `PROFESSIONAL_PROJECTS`, `PLANNED_PROJECTS` (plantilla `Project`) |
+| Proyectos | `PROJECTS` (plantilla `Project`: captura real con `image` o ilustración con `art`) |
 | Liderazgo, ADR de ejemplo, comunicación técnica | `LEADERSHIP`, `ADR`, `COMMUNICATION` |
 | Educación y certificaciones | `EDUCATION`, `CERTS` |
 | Textos de interfaz por idioma | `t.es`, `t.en` |
 
 Regla: no se publican métricas, empleos ni certificaciones que no sean reales, ni detalles confidenciales de clientes.
 
-Para agregar un proyecto, añade un objeto `Project` y llena solo los campos que quieras mostrar. `diagram` genera automáticamente un diagrama de arquitectura animado.
+Para agregar un proyecto, añade un objeto `Project` y llena solo los campos que quieras mostrar. Las capturas van en `public/projects/`.
 
 ## Imágenes con parallax 3D
 
 Las imágenes con `data-parallax` se vuelven `<img-auto-parallax>` en el cliente. Para no descargar el modelo de IA en cada visita, el mapa de profundidad se genera una vez en local (requiere macOS por `sips`):
 
 ```sh
-pnpm depth public/paco.jpg   # → public/paco.depth.png
+pnpm depth public/projects/foto.jpg   # → public/projects/foto.depth.png (fotos reales)
+node scripts/depth-logra.mjs public/projects/logra.depth.png   # capturas: mapa hecho a mano
 ```
 
-Después, en el `<img>`: `data-parallax="/paco.depth.png"`. Los modelos ONNX/WASM se excluyen del build (`astro.config.mjs`).
+Después, en el proyecto: `image: { src, depth, alt }`. Una captura de pantalla no tiene profundidad real; para esas conviene un mapa por planos como `scripts/depth-logra.mjs`. Los modelos ONNX/WASM se excluyen del build (`astro.config.mjs`).
 
 ## Idioma
 

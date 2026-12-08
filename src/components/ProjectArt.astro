@@ -1,0 +1,91 @@
+---
+// Ilustraciones animadas inspiradas en el nombre de cada producto.
+// Son ilustraciones, no capturas reales (los productos son confidenciales).
+interface Props {
+  kind: "time" | "rewards" | "ops";
+}
+const { kind } = Astro.props;
+const hue = { time: 199, rewards: 42, ops: 265 }[kind];
+const accent = `hsl(${hue} 85% 65%)`;
+const soft = `hsl(${hue} 85% 65% / .18)`;
+const days = ["L", "M", "M", "J", "V"];
+const hours = [0.7, 0.9, 0.55, 1, 0.8];
+---
+
+<div
+  data-art={kind}
+  aria-hidden="true"
+  class="relative aspect-[16/10] overflow-hidden rounded-xl border border-white/10"
+  style={`background: radial-gradient(90% 90% at 15% 0%, ${soft}, transparent 60%), radial-gradient(80% 80% at 100% 100%, hsl(${(hue + 50) % 360} 70% 50% / .12), transparent 60%), #0b0b10;`}
+>
+  <div class="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:22px_22px]"></div>
+  <svg viewBox="0 0 320 200" class="absolute inset-0 h-full w-full">
+    {
+      kind === "time" && (
+        <>
+          {/* Reloj */}
+          <circle cx="92" cy="100" r="58" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.25)" stroke-width="2" />
+          {Array.from({ length: 12 }).map((_, i) => {
+            const a = (i * Math.PI) / 6;
+            return <line x1={92 + Math.sin(a) * 50} y1={100 - Math.cos(a) * 50} x2={92 + Math.sin(a) * 56} y2={100 - Math.cos(a) * 56} stroke="rgba(255,255,255,.45)" stroke-width={i % 3 ? 1.5 : 3} stroke-linecap="round" />;
+          })}
+          <line data-hand-h x1="92" y1="100" x2="92" y2="70" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+          <line data-hand-m x1="92" y1="100" x2="92" y2="56" stroke={accent} stroke-width="3" stroke-linecap="round" />
+          <circle cx="92" cy="100" r="5" fill={accent} />
+          {/* Hoja de horas semanal */}
+          <rect x="176" y="40" width="120" height="120" rx="12" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)" />
+          {hours.map((h, i) => (
+            <>
+              <rect data-bar x={192 + i * 20} y={140 - h * 80} width="12" height={h * 80} rx="3" fill={i === 3 ? accent : "rgba(255,255,255,.3)"} />
+              <text x={198 + i * 20} y="153" text-anchor="middle" font-size="8" fill="rgba(255,255,255,.5)">{days[i]}</text>
+            </>
+          ))}
+        </>
+      )
+    }
+    {
+      kind === "rewards" && (
+        <>
+          {/* Medalla */}
+          <path d="M120 30 l20 40 h40 l20 -40" fill="none" stroke={accent} stroke-width="10" stroke-linejoin="round" opacity=".55" />
+          <g data-medal>
+            <circle cx="160" cy="112" r="46" fill={soft} stroke={accent} stroke-width="3" />
+            <circle cx="160" cy="112" r="34" fill="none" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 5" />
+            <path d="M160 88 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill={accent} />
+          </g>
+          {[[52, 60, 1], [262, 52, 0.8], [56, 150, 0.6], [270, 146, 1], [222, 96, 0.5], [96, 108, 0.5]].map(([x, y, s]) => (
+            <path data-twinkle transform={`translate(${x} ${y}) scale(${s})`} d="M0 -10 L3 -3 10 0 3 3 0 10 -3 3 -10 0 -3 -3z" fill="#fff" />
+          ))}
+          <rect x="112" y="170" width="96" height="10" rx="5" fill="rgba(255,255,255,.1)" />
+          <rect data-progress x="112" y="170" width="70" height="10" rx="5" fill={accent} />
+        </>
+      )
+    }
+    {
+      kind === "ops" && (
+        <>
+          {/* KPIs */}
+          {[0, 1, 2].map((i) => (
+            <g>
+              <rect x={24 + i * 94} y="22" width="82" height="40" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)" />
+              <rect x={34 + i * 94} y="32" width="30" height="5" rx="2" fill="rgba(255,255,255,.35)" />
+              <rect x={34 + i * 94} y="44" width={46 - i * 8} height="9" rx="3" fill={i === 0 ? accent : "rgba(255,255,255,.6)"} />
+            </g>
+          ))}
+          {/* Gráfica */}
+          <rect x="24" y="74" width="176" height="104" rx="10" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)" />
+          <path data-chart d="M36 160 L60 140 L84 148 L108 118 L132 126 L156 96 L188 104" fill="none" stroke={accent} stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          {/* Flujo */}
+          {[0, 1, 2].map((i) => (
+            <>
+              <rect x="218" y={78 + i * 36} width="78" height="24" rx="6" fill={i === 1 ? soft : "rgba(255,255,255,.05)"} stroke={i === 1 ? accent : "rgba(255,255,255,.2)"} />
+              <circle data-pulse cx="230" cy={90 + i * 36} r="4" fill={i === 1 ? accent : "#34d399"} />
+              <rect x="240" y={87 + i * 36} width="44" height="5" rx="2" fill="rgba(255,255,255,.35)" />
+              {i < 2 && <line x1="257" y1={102 + i * 36} x2="257" y2={114 + i * 36} stroke="rgba(255,255,255,.3)" stroke-width="2" />}
+            </>
+          ))}
+        </>
+      )
+    }
+  </svg>
+</div>

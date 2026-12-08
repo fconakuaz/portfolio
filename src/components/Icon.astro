@@ -1,0 +1,52 @@
+---
+// Iconos Lucide por nombre (solo los que usa el sitio, para no inflar el bundle).
+import Activity from "@lucide/astro/icons/activity";
+import Award from "@lucide/astro/icons/award";
+import Boxes from "@lucide/astro/icons/boxes";
+import Briefcase from "@lucide/astro/icons/briefcase";
+import Cloud from "@lucide/astro/icons/cloud";
+import CodeXml from "@lucide/astro/icons/code-xml";
+import Compass from "@lucide/astro/icons/compass";
+import Database from "@lucide/astro/icons/database";
+import FileText from "@lucide/astro/icons/file-text";
+import Gauge from "@lucide/astro/icons/gauge";
+import GitBranch from "@lucide/astro/icons/git-branch";
+import GitPullRequest from "@lucide/astro/icons/git-pull-request";
+import GraduationCap from "@lucide/astro/icons/graduation-cap";
+import Handshake from "@lucide/astro/icons/handshake";
+import Layers from "@lucide/astro/icons/layers";
+import Lightbulb from "@lucide/astro/icons/lightbulb";
+import ListChecks from "@lucide/astro/icons/list-checks";
+import MapPin from "@lucide/astro/icons/map-pin";
+import MessageSquare from "@lucide/astro/icons/message-square";
+import Monitor from "@lucide/astro/icons/monitor";
+import Repeat from "@lucide/astro/icons/repeat";
+import Server from "@lucide/astro/icons/server";
+import ShieldCheck from "@lucide/astro/icons/shield-check";
+import Sparkles from "@lucide/astro/icons/sparkles";
+import Users from "@lucide/astro/icons/users";
+import Workflow from "@lucide/astro/icons/workflow";
+import BrainCircuit from "@lucide/astro/icons/brain-circuit";
+
+const ICONS = {
+  activity: Activity, award: Award, boxes: Boxes, briefcase: Briefcase, cloud: Cloud,
+  "code-xml": CodeXml, compass: Compass, database: Database, "file-text": FileText,
+  gauge: Gauge, "git-branch": GitBranch, "git-pull-request": GitPullRequest,
+  "graduation-cap": GraduationCap, handshake: Handshake, layers: Layers, lightbulb: Lightbulb,
+  "list-checks": ListChecks, "map-pin": MapPin, "message-square": MessageSquare,
+  monitor: Monitor, repeat: Repeat, server: Server, "shield-check": ShieldCheck,
+  sparkles: Sparkles, users: Users, workflow: Workflow, "brain-circuit": BrainCircuit,
+};
+export type IconName = keyof typeof ICONS;
+
+interface Props {
+  name: string;
+  class?: string;
+  size?: number;
+}
+const { name, class: cls, size = 20 } = Astro.props;
+const C = ICONS[name as IconName];
+if (!C) throw new Error(`Icono desconocido: ${name}`);
+---
+
+<C class={cls} size={size} aria-hidden="true" stroke-width={1.75} />

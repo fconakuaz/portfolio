@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.2",
+    "@lucide/astro": "^1.88.0",
     "@tailwindcss/vite": "^4.3.5",
     "animejs": "^5.0.0",
     "astro": "^7.4.14",
