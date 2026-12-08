@@ -1,7 +1,7 @@
 ---
 // "Instrumento" circular del hero, inspirado en el home de animejs.com:
-// anillo segmentado de colores, anillo de marcas, texto circular con el stack,
-// pila de barras que se transforma (stagger desde el centro) y una onda de puntos.
+// anillo segmentado de colores, anillo de marcas, texto circular con el stack
+// y, al centro, líneas horizontales que dibujan caracteres de programación de uno en uno.
 // Todo es SVG estático; src/scripts/animations.ts lo anima con anime.js.
 const C = 300; // centro del viewBox 600×600
 
@@ -27,13 +27,19 @@ const TICKS = Array.from({ length: 120 }, (_, i) => {
   return { x1, y1, x2, y2, long };
 });
 
-// Pila de barras: 41 líneas horizontales centradas.
-const BARS = Array.from({ length: 41 }, (_, i) => ({ y: C - 120 + i * 6 }));
 
-// Onda de puntos.
-const DOTS = Array.from({ length: 26 }, (_, i) => ({ x: 150 + i * 12, y: C + 40 }));
-
+// Texto circular con el stack.
 const STACK = "TYPESCRIPT · REACT · NEXT.JS · NODE.JS · NESTJS · POSTGRESQL · DOCKER · AZURE · AWS · AI AGENTS · ";
+
+// Núcleo de líneas horizontales (41 filas × 3 segmentos). Sin JS forman el rombo original;
+// con JS, las líneas "dibujan" caracteres de programación de uno en uno.
+const ROWS = 41, SEGS = 3, ROW_GAP = 6, TOP = C - 120;
+const LINES = Array.from({ length: ROWS * SEGS }, (_, k) => {
+  const row = Math.floor(k / SEGS), seg = k % SEGS;
+  const half = 175 * (1 - Math.abs(row - (ROWS - 1) / 2) / ((ROWS - 1) / 2)) + 6;
+  return { y: TOP + row * ROW_GAP, x: seg === 0 ? C - half : C, w: seg === 0 ? half * 2 : 0 };
+});
+const CHARS = ["{ }", "[ ]", "( )", "</>", ";", "=>", "&&", "?", "#", "@", "!", "*"];
 ---
 
 <div class="[perspective:1200px]">
@@ -73,13 +79,12 @@ const STACK = "TYPESCRIPT · REACT · NEXT.JS · NODE.JS · NESTJS · POSTGRESQL
       </text>
     </g>
 
-    <!-- Núcleo: barras que se transforman y onda de puntos -->
-    <g clip-path="url(#orb-core)">
+    <!-- Núcleo: líneas horizontales que dibujan caracteres de programación -->
+    <g clip-path="url(#orb-core)" data-orb-lines data-chars={JSON.stringify(CHARS)} data-rows={ROWS} data-segs={SEGS} data-top={TOP} data-gap={ROW_GAP}>
       <circle cx={C} cy={C} r="182" fill="currentColor" fill-opacity=".03" class="text-white" />
-      {BARS.map((b) => (
-        <rect data-orb-bar x={C - 180} y={b.y} width="360" height="2.6" rx="1.3" fill="#fbbf24" fill-opacity=".85" style="transform-origin: 300px 0; transform-box: view-box" />
+      {LINES.map((l) => (
+        <rect data-orb-line x={l.x.toFixed(1)} y={l.y} width={l.w.toFixed(1)} height="2.6" rx="1.3" fill="#fbbf24" fill-opacity=".9" />
       ))}
-      {DOTS.map((d) => <circle data-orb-dot cx={d.x} cy={d.y} r="4.2" fill="#38bdf8" />)}
     </g>
   </svg>
 </div>

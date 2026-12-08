@@ -528,34 +528,91 @@ if (!reduce) {
   if (orb) {
     const q = <T extends Element>(sel: string) => $$<T>(sel, orb);
     const segs = svg.createDrawable(q<SVGPathElement>("[data-orb-seg]"));
-    const bars = q<SVGRectElement>("[data-orb-bar]");
-    const dots = q<SVGCircleElement>("[data-orb-dot]");
-    const n = bars.length;
-    const mid = (n - 1) / 2;
-    // Forma de rombo: las barras del centro son las más anchas.
-    const diamond = (_?: unknown, i = 0) => 0.06 + 0.94 * (1 - Math.abs(i - mid) / mid);
-    // Forma de bloque redondeado.
-    const block = (_?: unknown, i = 0) => 0.25 + 0.75 * Math.sqrt(Math.max(0, 1 - ((i - mid) / mid) ** 2));
+    const linesG = orb.querySelector<SVGGElement>("[data-orb-lines]")!;
+    const lines = q<SVGRectElement>("[data-orb-line]");
+    const CHARS: string[] = JSON.parse(linesG.dataset.chars!);
+    const ROWS = Number(linesG.dataset.rows), SEGS = Number(linesG.dataset.segs);
+    const LINE_COLORS = ["#fbbf24", "#7dd3fc"];
+    const CX = 300, BOX_W = 330, BOX_H = ROWS * Number(linesG.dataset.gap);
+
+    // Rasteriza cada carácter en franjas horizontales: por fila, hasta 3 segmentos [x, ancho].
+    const raster = (text: string) => {
+      const cv = document.createElement("canvas");
+      cv.width = BOX_W; cv.height = BOX_H;
+      const ctx = cv.getContext("2d", { willReadFrequently: true })!;
+      let size = 230;
+      ctx.font = `800 ${size}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const w = ctx.measureText(text).width;
+      if (w > BOX_W * 0.92) { size = Math.floor((size * BOX_W * 0.92) / w); ctx.font = `800 ${size}px ui-monospace, SFMono-Regular, Menlo, monospace`; }
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#000";
+      // Estira en vertical para que el carácter llene ~86 % de la altura del núcleo.
+      const m = ctx.measureText(text);
+      const asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+      const sy = Math.min(2.2, (BOX_H * 0.86) / Math.max(1, asc + desc));
+      ctx.setTransform(1, 0, 0, sy, 0, BOX_H / 2 + ((asc - desc) / 2) * sy);
+      ctx.fillText(text, BOX_W / 2, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const data = ctx.getImageData(0, 0, BOX_W, BOX_H).data;
+      const out: [number, number][] = [];
+      for (let r = 0; r < ROWS; r++) {
+        const y = Math.min(BOX_H - 1, r * (BOX_H / ROWS) + 3);
+        const runs: [number, number][] = [];
+        let start = -1;
+        for (let x = 0; x <= BOX_W; x++) {
+          const on = x < BOX_W && data[(Math.floor(y) * BOX_W + x) * 4 + 3] > 110;
+          if (on && start < 0) start = x;
+          if (!on && start >= 0) { runs.push([start, x - start]); start = -1; }
+        }
+        runs.sort((p, q) => q[1] - p[1]);
+        const keep = runs.slice(0, SEGS).sort((p, q) => p[0] - q[0]);
+        for (let k = 0; k < SEGS; k++) {
+          const run = keep[k];
+          // Segmento vacío: ancho 0 en el centro de la fila (así se "abre" desde ahí).
+          out.push(run ? [CX - BOX_W / 2 + run[0], run[1]] : [CX, 0]);
+        }
+      }
+      return out;
+    };
+    const shapes = CHARS.map(raster);
+    let si = -1;
+    const morphTo = (i: number, duration = 750) => {
+      si = i;
+      const target = shapes[i];
+      animate(lines, {
+        x: (_?: unknown, k = 0) => target[k][0],
+        width: (_?: unknown, k = 0) => target[k][1],
+        fill: LINE_COLORS[i % 2],
+        duration,
+        delay: stagger(5, { from: "center" }),
+        ease: "inOutQuart",
+      });
+    };
 
     animate(segs, { draw: "0 0", duration: 0 });
-    animate(bars, { scaleX: 0, duration: 0 });
-    animate(dots, { scale: 0, duration: 0 });
+    animate(lines, { scaleX: 0, duration: 0 });
+    lines.forEach((l) => { l.style.transformBox = "fill-box"; l.style.transformOrigin = "center"; });
 
     intro
       .add(segs, { draw: ["0 0", "0 1"], duration: 1200, delay: stagger(90), ease: "inOutQuart" }, 200)
       .add(q("[data-orb-ticks] line"), { opacity: [0, 1], duration: 400, delay: stagger(4) }, 300)
-      .add(bars, { scaleX: diamond, duration: 900, delay: stagger(18, { from: "center" }), ease: "outExpo" }, 600)
-      .add(dots, { scale: [0, 1], duration: 500, delay: stagger(25), ease: "outBack(3)" }, 900);
+      .add(lines, { scaleX: [0, 1], duration: 800, delay: stagger(6, { from: "center" }), ease: "outExpo" }, 600)
+      .call(() => morphTo(0, 900), 1300);
 
-    // Bucles: giran los anillos, las barras alternan entre rombo y bloque, y los puntos ondulan.
+    // Un carácter a la vez: las líneas se reacomodan para dibujar el siguiente.
+    let lineTimer: number | undefined;
+    const chars = {
+      play() { window.clearInterval(lineTimer); lineTimer = window.setInterval(() => morphTo((si + 1) % shapes.length), 2000); },
+      pause() { window.clearInterval(lineTimer); },
+    };
+
+    // Bucles: giran los anillos y los caracteres del centro cambian de uno en uno.
     const loops: Playable[] = [
       animate("[data-orb-ring]", { rotate: 360, duration: 60000, ease: "linear", loop: true }),
       animate("[data-orb-ticks]", { rotate: -360, duration: 90000, ease: "linear", loop: true }),
       animate("[data-orb-bezel]", { rotate: 360, duration: 14000, ease: "inOutSine", loop: true }),
       animate("[data-orb-text]", { rotate: -360, duration: 120000, ease: "linear", loop: true }),
       animate(q("[data-orb-seg]"), { opacity: [1, 0.45], duration: 1400, delay: stagger(180), loop: true, alternate: true, ease: "inOutSine" }),
-      animate(bars, { scaleX: { from: diamond, to: block }, duration: 2200, delay: stagger(30, { from: "center" }), loop: true, alternate: true, ease: "inOutQuad", loopDelay: 400 }),
-      animate(dots, { translateY: [-55, 55], duration: 1100, delay: stagger(70), loop: true, alternate: true, ease: "inOutSine" }),
+      chars,
     ];
     // Arrancan cuando termina la entrada, y se pausan fuera de pantalla.
     loops.forEach((l) => l.pause());
