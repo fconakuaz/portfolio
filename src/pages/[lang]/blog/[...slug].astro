@@ -1,0 +1,59 @@
+---
+import { render } from "astro:content";
+import Layout from "../../../layouts/Layout.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import { LANGS, SITE, t, type Lang } from "../../../i18n/data";
+import { getPosts, parseId, postUrl, type Post } from "../../../lib/blog";
+import { articleGraph } from "../../../lib/seo";
+
+export async function getStaticPaths() {
+  const all = (await Promise.all(LANGS.map((l) => getPosts(l)))).flat();
+  return all.map((post) => {
+    const { lang, slug } = parseId(post.id);
+    // Traducción: mismo nombre de archivo en la otra carpeta de idioma.
+    const twin = all.find((p) => parseId(p.id).slug === slug && parseId(p.id).lang !== lang);
+    return { params: { lang, slug }, props: { post, twin } };
+  });
+}
+
+const { post, twin } = Astro.props as { post: Post; twin?: Post };
+const lang = Astro.params.lang as Lang;
+const c = t[lang];
+const { Content } = await render(post);
+const path = postUrl(post);
+const minutes = Math.max(1, Math.round((post.body ?? "").split(/\s+/).length / 200));
+const fmt = (d: Date) => d.toLocaleDateString(lang === "es" ? "es-MX" : "en-US", { year: "numeric", month: "long", day: "numeric" });
+const alternates = { [lang]: path, ...(twin ? { [parseId(twin.id).lang]: postUrl(twin) } : {}) };
+---
+
+<Layout
+  lang={lang}
+  title={`${post.data.title} — Francisco Acosta`}
+  description={post.data.description}
+  path={path}
+  alternates={alternates}
+  ogType="article"
+  published={post.data.date}
+  noindex={post.data.draft}
+  jsonLd={articleGraph({ lang, url: new URL(path, SITE.url).href, title: post.data.title, description: post.data.description, published: post.data.date, updated: post.data.updated, tags: post.data.tags })}
+>
+  <SiteHeader lang={lang} langHref={twin ? postUrl(twin) : `/${lang === "es" ? "en" : "es"}/blog/`} showBlog />
+  <main id="main" class="mx-auto w-full max-w-3xl px-4 py-20">
+    <a href={`/${lang}/blog/`} class="text-sm text-sky-200 hover:underline">{c.backToBlog}</a>
+    <article class="mt-6">
+      <header class="mb-10">
+        <p class="mb-3 text-sm opacity-60">
+          <time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time> · {minutes} {c.readingTime}
+          {post.data.draft && <span class="ms-2 rounded-full bg-amber-200 px-2 py-0.5 text-xs text-neutral-900">{c.draft}</span>}
+        </p>
+        <h1 class="text-4xl leading-tight font-bold text-balance text-white md:text-5xl">{post.data.title}</h1>
+        <p class="mt-4 text-lg opacity-80">{post.data.description}</p>
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </main>
+  <SiteFooter lang={lang} showBlog />
+</Layout>

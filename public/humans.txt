@@ -1,0 +1,12 @@
+/* TEAM */
+Developer: Francisco Nakú Acosta Zárate
+Role: Senior Full Stack Software Engineer · Technical Lead
+Location: Xalapa, Veracruz, México
+LinkedIn: https://www.linkedin.com/in/francisco-nak%C3%BA-acosta-z%C3%A1rate-a2693681/
+GitHub: https://github.com/fconakuaz
+
+/* SITE */
+Language: Español / English
+Standards: HTML5, CSS3, TypeScript
+Components: Astro, Tailwind CSS, anime.js, Lenis, img-auto-parallax, Lucide
+Hosting: Vercel

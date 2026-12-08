@@ -1,43 +1,210 @@
-import { animate, stagger, splitText, createTimeline, svg } from "animejs";
+import { animate, createTimeline, onScroll, splitText, stagger, svg } from "animejs";
 
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.documentElement;
+const $$ = <T extends Element = HTMLElement>(q: string, el: ParentNode = document) =>
+  [...el.querySelectorAll<T>(q)];
 
-// --- Sección activa en el menú (funciona incluso con movimiento reducido) ---
-const links = document.querySelectorAll<HTMLAnchorElement>("[data-nav]");
-const sections = [...links]
-  .map((l) => document.querySelector<HTMLElement>(l.hash))
-  .filter((s): s is HTMLElement => !!s);
+/** Ejecuta fn una sola vez cuando el elemento entra en pantalla. */
+const onView = (el: Element, fn: () => void, threshold = 0.1) => {
+  const o = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) return;
+      o.disconnect();
+      fn();
+    },
+    { threshold, rootMargin: "0px 0px -5% 0px" },
+  );
+  o.observe(el);
+};
+
+/** Pausa animaciones en bucle mientras su contenedor está fuera de pantalla (ahorra CPU/GPU). */
+type Playable = { play: () => unknown; pause: () => unknown };
+const whileVisible = (el: Element | null, anims: Playable[]) => {
+  if (!el || !anims.length) return;
+  new IntersectionObserver(([e]) => anims.forEach((a) => (e.isIntersecting ? a.play() : a.pause()))).observe(el);
+};
+
+/* =========================================================================
+   Funciones que no dependen del movimiento (siempre activas)
+   ========================================================================= */
+
+// --- Tema claro / oscuro ---
+const prefersLight = window.matchMedia("(prefers-color-scheme: light)");
+const currentTheme = () =>
+  (root.dataset.theme as "light" | "dark" | undefined) ?? (prefersLight.matches ? "light" : "dark");
+document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem("theme", next);
+  } catch {}
+  if (!reduce) animate("[data-theme-icon]", { rotate: [-90, 0], scale: [0.5, 1], duration: 500, ease: "outBack" });
+});
+
+// --- Sección activa en el menú ---
+const links = $$<HTMLAnchorElement>("[data-nav]");
 const spy = new IntersectionObserver(
   (entries) => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
-      links.forEach((l) =>
-        l.toggleAttribute("aria-current", l.hash === `#${e.target.id}`),
-      );
+      links.forEach((l) => l.toggleAttribute("aria-current", l.hash === `#${e.target.id}`));
     }
   },
   { rootMargin: "-40% 0px -55% 0px" },
 );
-sections.forEach((s) => spy.observe(s));
+links.forEach((l) => {
+  const s = document.querySelector(l.hash);
+  if (s) spy.observe(s);
+});
 
+// --- Brillo de tarjetas que sigue al cursor ---
+$$(".spot").forEach((el) => {
+  el.addEventListener("pointermove", (ev) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${ev.clientX - r.left}px`);
+    el.style.setProperty("--my", `${ev.clientY - r.top}px`);
+  });
+});
+
+// --- Email ofuscado: se arma en el cliente para evitar scrapers ---
+$$<HTMLAnchorElement>("[data-email]").forEach((a) => {
+  const addr = `${a.dataset.user}@${a.dataset.domain}`;
+  a.href = `mailto:${addr}`;
+  const label = a.querySelector("span");
+  if (label) label.textContent = addr;
+});
+
+// --- Habilidades: pestañas por categoría (solo en escritorio) ---
+const tabs = document.querySelector<HTMLElement>("[data-tabs]");
+if (tabs) {
+  tabs.hidden = false;
+  const desktop = window.matchMedia("(min-width: 1024px)");
+  const buttons = $$<HTMLButtonElement>("[data-tab]", tabs);
+  const panels = $$("[data-panel]");
+  const indicator = tabs.querySelector<HTMLElement>("[data-tab-indicator]");
+  const progress = tabs.querySelector<HTMLElement>("[data-tab-progress]");
+  const AUTO_MS = 5000;
+  let auto = !reduce; // el avance automático se apaga al interactuar
+  let timer: Playable | null = null;
+  let visible = false;
+  const current = () => buttons.findIndex((b) => b.getAttribute("aria-selected") === "true");
+
+  const moveIndicator = (btn: HTMLElement, instant = false) => {
+    if (!indicator) return;
+    const params = { translateY: btn.offsetTop, height: btn.offsetHeight };
+    if (instant || reduce) {
+      indicator.style.transform = `translateY(${params.translateY}px)`;
+      indicator.style.height = `${params.height}px`;
+    } else animate(indicator, { ...params, duration: 500, ease: "outElastic(1, .7)" });
+  };
+
+  const startTimer = () => {
+    timer?.pause();
+    if (!auto || !visible || !desktop.matches || !progress) return;
+    timer = animate(progress, {
+      scaleX: [0, 1],
+      duration: AUTO_MS,
+      ease: "linear",
+      onComplete: () => select(buttons[(current() + 1) % buttons.length].dataset.tab!),
+    });
+  };
+  const stopAuto = () => {
+    auto = false;
+    timer?.pause();
+    if (progress) progress.style.transform = "scaleX(0)";
+  };
+
+  const animatePanel = (panel: HTMLElement) => {
+    const icon = panel.querySelector("[data-panel-icon]");
+    const strokes = svg.createDrawable($$<SVGGeometryElement>("[data-panel-icon] svg > *", panel));
+    const tl = createTimeline({ defaults: { ease: "outExpo" } });
+    tl.add(panel, { opacity: [0, 1], translateY: [12, 0], duration: 400 })
+      .add(icon!, { scale: [0.5, 1], rotate: [-20, 0], duration: 700, ease: "outBack(2)" }, 0)
+      .add(strokes, { draw: ["0 0", "0 1"], duration: 700, ease: "inOutQuad" }, 100)
+      .add($$("[data-panel-title], [data-panel-blurb]", panel), { opacity: [0, 1], translateY: ["100%", "0%"], duration: 600, delay: stagger(80) }, 80)
+      .add($$("[data-skill-line]", panel), { scaleX: [0, 1], duration: 700, delay: stagger(35), ease: "outQuart" }, 150)
+      .add($$("[data-skill-dot]", panel), { scale: [0, 1], duration: 500, delay: stagger(35), ease: "outBack(3)" }, 200)
+      .add($$("[data-skill-item] > span:nth-child(2)", panel), { opacity: [0, 1], translateX: [-10, 0], duration: 500, delay: stagger(35) }, 200);
+    const glow = panel.querySelector("[data-panel-glow]");
+    if (glow) animate(glow, { translateX: [0, -80 + Math.random() * 60], translateY: [0, 40 + Math.random() * 80], scale: [0.8, 1.2], duration: 1400, ease: "outQuad" });
+  };
+
+  const select = (id: string, focus = false) => {
+    buttons.forEach((b) => {
+      const on = b.dataset.tab === id;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on) moveIndicator(b);
+      if (on && focus) b.focus();
+    });
+    panels.forEach((p) => (p.hidden = desktop.matches && p.dataset.panel !== id));
+    const panel = panels.find((p) => p.dataset.panel === id);
+    if (panel && desktop.matches && !reduce) animatePanel(panel);
+    startTimer();
+  };
+
+  tabs.addEventListener("click", (ev) => {
+    const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-tab]");
+    if (!b) return;
+    stopAuto();
+    select(b.dataset.tab!);
+  });
+  // Teclado: flechas arriba/abajo entre pestañas (patrón ARIA tabs).
+  tabs.addEventListener("keydown", (ev) => {
+    const next = ev.key === "ArrowDown" ? current() + 1 : ev.key === "ArrowUp" ? current() - 1 : null;
+    if (next === null) return;
+    ev.preventDefault();
+    stopAuto();
+    select(buttons[(next + buttons.length) % buttons.length].dataset.tab!, true);
+  });
+  // Si el usuario explora la sección, no le cambiamos la pestaña.
+  document.querySelector("[data-skills]")?.addEventListener("pointerenter", stopAuto);
+
+  // El avance automático solo corre mientras la sección está en pantalla.
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) startTimer();
+    else timer?.pause();
+  }, { threshold: 0.4 }).observe(tabs);
+
+  // En móvil se muestran todas las categorías apiladas.
+  desktop.addEventListener("change", () => select(buttons[Math.max(0, current())].dataset.tab!));
+  panels.forEach((p) => (p.hidden = desktop.matches && p.dataset.panel !== buttons[0].dataset.tab));
+  requestAnimationFrame(() => moveIndicator(buttons[0], true));
+  window.addEventListener("resize", () => moveIndicator(buttons[Math.max(0, current())], true));
+}
+
+/* =========================================================================
+   Animaciones (solo si el usuario no pidió reducir el movimiento)
+   ========================================================================= */
 if (!reduce) {
-  document.documentElement.classList.add("anim");
+  root.classList.add("anim");
 
-  // --- Hero ---
-  const name = document.querySelector<HTMLElement>("[data-split]");
-  const intro = createTimeline({ defaults: { ease: "outExpo" } });
-  intro.add("[data-hero]", { opacity: [0, 1], translateY: [24, 0], duration: 900, delay: stagger(110) });
-  if (name) {
-    const { chars } = splitText(name, { chars: { wrap: "clip" } });
-    intro.add(
-      chars,
-      { translateY: ["110%", "0%"], duration: 800, delay: stagger(35) },
-      "-=700",
-    );
+  // --- Barra de progreso de lectura, sincronizada con el scroll ---
+  const bar = document.querySelector<HTMLElement>("[data-progress-bar]");
+  if (bar) {
+    animate(bar, {
+      scaleX: [0, 1],
+      ease: "linear",
+      autoplay: onScroll({ target: document.body, enter: "top top", leave: "bottom bottom", sync: true }),
+    });
   }
 
-  // --- Retícula de puntos en onda ---
-  animate("[data-dot]", {
+  // --- Hero ---
+  const intro = createTimeline({ defaults: { ease: "outExpo" } });
+  intro.add("[data-hero]", { opacity: [0, 1], translateY: [24, 0], duration: 900, delay: stagger(110) });
+  const name = document.querySelector<HTMLElement>("[data-split]");
+  if (name) {
+    const { chars } = splitText(name, { chars: { wrap: "clip" } });
+    intro.add(chars, { translateY: ["110%", "0%"], duration: 800, delay: stagger(35) }, "-=700");
+  }
+  intro.add("[data-code-line]", { opacity: [0, 1], translateX: [-12, 0], duration: 350, delay: stagger(140) }, "-=600");
+  const caret = animate("[data-caret]", { opacity: [1, 0], duration: 550, loop: true, alternate: true, ease: "steps(1)" });
+  whileVisible(document.querySelector("[data-caret]"), [caret]);
+
+  // Retícula de puntos en onda.
+  const dots = animate("[data-dot]", {
     scale: [1, 2.2, 1],
     opacity: [0.3, 1, 0.3],
     duration: 1800,
@@ -46,145 +213,186 @@ if (!reduce) {
     loopDelay: 1500,
     ease: "inOutSine",
   });
+  whileVisible(document.querySelector("[data-hero-scene]"), [dots]);
 
-  // --- Ventana de código: escribe línea por línea ---
-  intro.add(
-    "[data-code-line]",
-    { opacity: [0, 1], translateX: [-12, 0], duration: 350, delay: stagger(140) },
-    "-=600",
-  );
-  animate("[data-caret]", { opacity: [1, 0], duration: 550, loop: true, alternate: true, ease: "steps(1)" });
+  // --- Franja de logros ---
+  const hl = document.querySelector<HTMLElement>("[data-highlights]");
+  if (hl) {
+    const cells = $$("[data-hl]", hl);
+    const nums = $$("[data-hl-num]", hl);
+    const icons = $$("[data-hl-icon]", hl);
+    // Trazos de los iconos Lucide, para dibujarlos.
+    const strokes = svg.createDrawable($$<SVGGeometryElement>("[data-hl-icon] svg > *", hl));
+    animate(cells, { opacity: 0, duration: 0 });
+    animate(strokes, { draw: "0 0", duration: 0 });
+    const beam = hl.querySelector<HTMLElement>("[data-beam]");
+    onView(hl, () => {
+      const tl = createTimeline({ defaults: { ease: "outExpo" } });
+      tl.add(cells, { opacity: [0, 1], translateY: [30, 0], duration: 700, delay: stagger(110) })
+        .add(strokes, { draw: ["0 0", "0 1"], duration: 900, ease: "inOutQuad", delay: stagger(40) }, "-=650")
+        .add(nums, { scale: [0.6, 1], opacity: [0, 1], duration: 800, ease: "outBack(1.6)", delay: stagger(110) }, "<<+=150")
+        .call(() => {
+          // Bucles suaves: el haz recorre el borde y los iconos flotan (se pausan fuera de pantalla).
+          const loops: Playable[] = [
+            animate(icons, { translateY: [-2, 2], duration: 1600, delay: stagger(200), loop: true, alternate: true, ease: "inOutSine" }),
+          ];
+          if (beam) loops.push(animate(beam, { opacity: [0, 1, 0], translateX: ["-100%", "300%"], duration: 3200, ease: "inOutSine", loop: true, loopDelay: 900 }));
+          whileVisible(hl, loops);
+        });
+    }, 0.3);
+    // Al pasar el cursor, el número late.
+    cells.forEach((cell, i) =>
+      cell.addEventListener("pointerenter", () => animate(nums[i], { scale: [1, 1.08, 1], duration: 500, ease: "outQuad" })),
+    );
+  }
 
-  // --- Marquesina de tecnologías ---
-  document.querySelectorAll<HTMLElement>("[data-marquee]").forEach((row) => {
-    const right = row.dataset.marquee === "right";
-    animate(row, {
-      translateX: right ? ["-50%", "0%"] : ["0%", "-50%"],
-      duration: row.children.length * 1400,
+  // --- Frase principal de "Sobre mí": las palabras se encienden en secuencia ---
+  const lead = document.querySelector<HTMLElement>("[data-lead]");
+  if (lead) {
+    const { words } = splitText(lead, { words: true });
+    animate(words, { opacity: 0.15, duration: 0 });
+    onView(lead, () => animate(words, { opacity: [0.15, 1], duration: 500, delay: stagger(70), ease: "outQuad" }), 0.5);
+  }
+
+  // --- Títulos de sección: palabra por palabra ---
+  $$("[data-title]").forEach((h) => {
+    const { words } = splitText(h, { words: { wrap: "clip" } });
+    animate(words, { translateY: "110%", duration: 0 });
+    onView(h, () => animate(words, { translateY: ["110%", "0%"], duration: 650, delay: stagger(50), ease: "outExpo" }));
+  });
+
+  // --- Revelado al hacer scroll (variantes por data-reveal) ---
+  const REVEALS: Record<string, Parameters<typeof animate>[1]> = {
+    "": { opacity: [0, 1], translateY: [32, 0] },
+    left: { opacity: [0, 1], translateX: [-40, 0] },
+    right: { opacity: [0, 1], translateX: [40, 0] },
+    pop: { opacity: [0, 1], scale: [0.85, 1] },
+    flip: { opacity: [0, 1], rotateX: [-70, 0], translateY: [20, 0] },
+    clip: { opacity: [0, 1], clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
+  };
+  $$("[data-reveal]").forEach((el) => {
+    const kind = el.dataset.reveal ?? "";
+    if (kind === "flip" && el.parentElement) el.parentElement.style.perspective = "1000px";
+    onView(el, () =>
+      animate(el, { ...REVEALS[kind], duration: kind === "clip" ? 1100 : 650, ease: kind === "pop" ? "outBack" : "outExpo" }),
+    );
+  });
+
+  // --- Grupos que aparecen escalonados (data-stagger) ---
+  $$("[data-stagger]").forEach((group) => {
+    const kind = group.dataset.stagger;
+    const items = [...group.children] as HTMLElement[];
+    animate(items, { opacity: 0, duration: 0 });
+    const params: Record<string, Parameters<typeof animate>[1]> = {
+      pop: { opacity: [0, 1], scale: [0.6, 1], ease: "outBack", delay: stagger(80) },
+      left: { opacity: [0, 1], translateX: [-24, 0], ease: "outExpo", delay: stagger(70) },
+      up: { opacity: [0, 1], translateY: [20, 0], ease: "outExpo", delay: stagger(120) },
+      center: { opacity: [0, 1], scale: [0.4, 1], ease: "outBack", delay: stagger(45, { from: "center" }) },
+      grid: { opacity: [0, 1], translateY: [30, 0], rotate: [-4, 0], ease: "outExpo", delay: stagger(60) },
+    };
+    onView(group, () => animate(items, { duration: 600, ...params[kind ?? "up"] }));
+  });
+
+  // --- Chips dentro de tarjetas ---
+  $$("[data-chips]").forEach((group) => {
+    const items = $$("li", group);
+    animate(items, { opacity: 0, duration: 0 });
+    onView(group, () => animate(items, { opacity: [0, 1], scale: [0.7, 1], duration: 600, ease: "outBack", delay: stagger(40) }));
+  });
+
+  // --- Línea de la timeline ---
+  const line = document.querySelector<HTMLElement>("[data-tline]");
+  if (line) {
+    line.style.transformOrigin = "top";
+    animate(line, {
+      scaleY: [0, 1],
       ease: "linear",
-      loop: true,
+      autoplay: onScroll({ target: line, enter: "bottom-=200 top", leave: "top+=200 bottom", sync: 0.5 }),
+    });
+  }
+
+  // --- Contadores ---
+  $$("[data-count]").forEach((el) => {
+    const end = Number(el.dataset.count);
+    onView(el, () => {
+      const o = { v: 0 };
+      animate(o, { v: end, duration: 1600, ease: "outExpo", onUpdate: () => (el.textContent = String(Math.round(o.v))) });
     });
   });
 
+  // --- Números grandes de la sección de IA ---
+  $$("[data-num]").forEach((n) => onView(n, () => animate(n, { opacity: [0, 1], translateY: [-30, 0], duration: 1000, ease: "outExpo", delay: 200 })));
+
   // --- Ilustraciones de proyectos ---
-  const onView = (el: Element, fn: () => void) => {
-    const o = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      o.disconnect();
-      fn();
-    }, { threshold: 0.3 });
-    o.observe(el);
-  };
-  document.querySelectorAll<HTMLElement>("[data-art]").forEach((art) => {
-    const $ = (q: string) => art.querySelectorAll(q);
-    // Cada ilustración tiene solo algunas piezas: anima únicamente las que existen.
+  $$("[data-art]").forEach((art) => {
+    const loops: Playable[] = [];
     const run = (q: string, params: Parameters<typeof animate>[1]) => {
-      const els = $(q);
-      if (els.length) animate(els, params);
+      const els = $$<SVGElement>(q, art);
+      if (els.length) loops.push(animate(els, params));
     };
-    for (const el of $("[data-hand-m], [data-hand-h]")) (el as SVGElement).style.transformOrigin = "92px 100px";
+    $$<SVGElement>("[data-hand-m], [data-hand-h]", art).forEach((el) => (el.style.transformOrigin = "92px 100px"));
+    $$<SVGElement>("[data-bar]", art).forEach((el) => {
+      el.style.transformBox = "fill-box";
+      el.style.transformOrigin = "bottom";
+    });
     run("[data-hand-m]", { rotate: 360, duration: 6000, ease: "linear", loop: true });
     run("[data-hand-h]", { rotate: 360, duration: 72000, ease: "linear", loop: true });
-    for (const el of $("[data-bar]")) (el as SVGElement).style.transformBox = "fill-box";
-    for (const el of $("[data-bar]")) (el as SVGElement).style.transformOrigin = "bottom";
     run("[data-twinkle]", { opacity: [0.2, 1], scale: [0.6, 1.1], duration: 1200, delay: stagger(220), loop: true, alternate: true, ease: "inOutSine" });
     run("[data-medal]", { translateY: [-4, 4], duration: 2400, loop: true, alternate: true, ease: "inOutSine" });
     run("[data-pulse]", { opacity: [1, 0.3], duration: 900, delay: stagger(300), loop: true, alternate: true });
     onView(art, () => {
       run("[data-bar]", { scaleY: [0, 1], duration: 900, delay: stagger(90), ease: "outBack" });
       run("[data-progress]", { width: [0, 70], duration: 1400, ease: "outExpo" });
-      const line = $("[data-chart]");
-      if (line.length) animate(svg.createDrawable(line), { draw: ["0 0", "0 1"], duration: 1600, ease: "inOutQuad", loop: true, loopDelay: 1800 });
+      const chart = $$<SVGPathElement>("[data-chart]", art);
+      if (chart.length) loops.push(animate(svg.createDrawable(chart), { draw: ["0 0", "0 1"], duration: 1600, ease: "inOutQuad", loop: true, loopDelay: 1800 }));
     });
+    whileVisible(art, loops);
   });
 
-  // --- Reveal al hacer scroll ---
-  const reveal = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        reveal.unobserve(e.target);
-        animate(e.target, { opacity: [0, 1], translateY: [32, 0], duration: 800, ease: "outExpo" });
-      }
-    },
-    { threshold: 0.15 },
-  );
-  document.querySelectorAll("[data-reveal]").forEach((el) => reveal.observe(el));
-
-  // --- Línea de la timeline ---
-  const line = document.querySelector<HTMLElement>("[data-tline]");
-  if (line) {
-    line.style.transformOrigin = "top";
-    const lineObs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      lineObs.disconnect();
-      animate(line, { scaleY: [0, 1], duration: 1600, ease: "inOutQuad" });
-    });
-    lineObs.observe(line);
-  }
-
-  // --- Contadores ---
-  document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
-    const end = Number(el.dataset.count);
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      const o = { v: 0 };
-      animate(o, {
-        v: end,
-        duration: 1600,
-        ease: "outExpo",
-        onUpdate: () => (el.textContent = String(Math.round(o.v))),
-      });
-    });
-    obs.observe(el);
+  // --- Chat: indicador "escribiendo…" y luego el mensaje ---
+  $$("[data-chat]").forEach((li) => {
+    const typing = li.querySelector<HTMLElement>("[data-typing]");
+    const bubble = li.querySelector<HTMLElement>("figure");
+    if (!typing || !bubble) return;
+    const right = li.dataset.chat === "right";
+    bubble.style.display = "none";
+    animate(li, { opacity: 0, duration: 0 });
+    onView(li, () => {
+      typing.hidden = false;
+      typing.style.display = "inline-flex";
+      const tl = createTimeline();
+      tl.add(li, { opacity: [0, 1], duration: 300 })
+        .add(typing.children, { translateY: [0, -5, 0], duration: 500, delay: stagger(120), loop: 1 })
+        .call(() => {
+          typing.style.display = "none";
+          bubble.style.display = "";
+          bubble.style.transformOrigin = right ? "bottom right" : "bottom left";
+        })
+        .add(bubble, { opacity: [0, 1], scale: [0.6, 1], duration: 600, ease: "outBack" });
+    }, 0.6);
   });
 
-  // --- Chips de habilidades ---
-  document.querySelectorAll<HTMLElement>("[data-chips]").forEach((group) => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      animate(group.querySelectorAll("li"), {
-        opacity: [0, 1],
-        scale: [0.7, 1],
-        duration: 600,
-        ease: "outBack",
-        delay: stagger(60),
-      });
+  // --- Contacto: brillo giratorio y botón magnético ---
+  const glow = document.querySelector("[data-glow]");
+  if (glow) whileVisible(glow, [animate(glow, { rotate: 360, duration: 8000, ease: "linear", loop: true })]);
+  $$("[data-magnetic]").forEach((btn) => {
+    btn.addEventListener("pointermove", (ev) => {
+      const r = btn.getBoundingClientRect();
+      animate(btn, { x: (ev.clientX - r.left - r.width / 2) * 0.3, y: (ev.clientY - r.top - r.height / 2) * 0.4, duration: 300, ease: "outQuad" });
     });
-    obs.observe(group);
+    btn.addEventListener("pointerleave", () => animate(btn, { x: 0, y: 0, duration: 800, ease: "outElastic(1, .4)" }));
   });
 
-  // --- Inclinación de tarjetas con el cursor ---
+  // --- Inclinación 3D de tarjetas con el cursor ---
   if (window.matchMedia("(hover: hover)").matches) {
-    document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((card) => {
+    $$("[data-tilt]").forEach((card) => {
       card.addEventListener("pointermove", (ev) => {
         const r = card.getBoundingClientRect();
         const x = (ev.clientX - r.left) / r.width - 0.5;
         const y = (ev.clientY - r.top) / r.height - 0.5;
         animate(card, { rotateY: x * 8, rotateX: -y * 8, duration: 300, ease: "outQuad" });
       });
-      card.addEventListener("pointerleave", () =>
-        animate(card, { rotateX: 0, rotateY: 0, duration: 500, ease: "outQuad" }),
-      );
+      card.addEventListener("pointerleave", () => animate(card, { rotateX: 0, rotateY: 0, duration: 500, ease: "outQuad" }));
     });
   }
 }
-
-// --- Brillo de tarjetas (solo CSS vars, no es animación) ---
-document.querySelectorAll<HTMLElement>(".spot").forEach((el) => {
-  el.addEventListener("pointermove", (ev) => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${ev.clientX - r.left}px`);
-    el.style.setProperty("--my", `${ev.clientY - r.top}px`);
-  });
-});
-
-// --- Email ofuscado: se ensambla en el cliente para evitar scrapers ---
-document.querySelectorAll<HTMLAnchorElement>("[data-email]").forEach((a) => {
-  const addr = `${a.dataset.user}@${a.dataset.domain}`;
-  a.href = `mailto:${addr}`;
-  const label = a.querySelector("span");
-  if (label) label.textContent = addr;
-});

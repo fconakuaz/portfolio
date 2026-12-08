@@ -1,0 +1,20 @@
+---
+import { SITE, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+  showBlog?: boolean;
+}
+const { lang, showBlog = false } = Astro.props;
+const c = t[lang];
+---
+
+<footer class="border-t border-white/5 py-8 text-center text-sm opacity-70">
+  {showBlog && (
+    <p class="mb-2 flex justify-center gap-x-4">
+      <a href={`/${lang}/blog/`} class="hover:underline">Blog</a>
+      <a href={`/${lang}/rss.xml`} class="hover:underline">RSS</a>
+    </p>
+  )}
+  © {new Date().getFullYear()} {SITE.fullName}. {c.footer}
+</footer>

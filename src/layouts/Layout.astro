@@ -4,22 +4,41 @@ import { SITE, t, type Lang } from "../i18n/data";
 
 interface Props {
   lang: Lang;
+  title?: string;
+  description?: string;
+  /** Ruta de esta página, p. ej. "/es/blog/mi-articulo/". */
+  path?: string;
+  /** Rutas equivalentes en cada idioma (para hreflang). */
+  alternates?: Partial<Record<Lang, string>>;
+  ogType?: "profile" | "article" | "website";
+  /** Imagen para redes sociales (ruta en /public). */
+  image?: string;
+  noindex?: boolean;
+  jsonLd?: object;
+  published?: Date;
 }
-const { lang } = Astro.props;
-const c = t[lang];
-const url = new URL(`/${lang}/`, SITE.url).href;
-const other = lang === "es" ? "en" : "es";
-const ld = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: SITE.fullName,
-  alternateName: SITE.name,
-  jobTitle: c.role,
-  url,
-  sameAs: [SITE.linkedin, SITE.github],
-  worksFor: { "@type": "Organization", name: "Softtek" },
-  address: { "@type": "PostalAddress", addressLocality: "Veracruz", addressCountry: "MX" },
-};
+
+const c = t[Astro.props.lang];
+const {
+  lang,
+  title = c.title,
+  description = c.description,
+  path = `/${lang}/`,
+  alternates = { es: "/es/", en: "/en/" },
+  ogType = "profile",
+  image = `/og/og-${lang}.png`,
+  noindex = false,
+  jsonLd,
+  published,
+} = Astro.props;
+
+const abs = (p: string) => new URL(p, SITE.url).href;
+const url = abs(path);
+
+// Verificación de buscadores y analítica: opcionales, por variables de entorno (ver .env.example).
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
+const vercelAnalytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === "true";
 ---
 
 <!doctype html>
@@ -27,24 +46,49 @@ const ld = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{c.title}</title>
-    <meta name="description" content={c.description} />
-    <meta name="author" content={SITE.name} />
-    <meta name="theme-color" content="#050505" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.fullName} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)" />
+    <script is:inline src="/theme.js"></script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={url} />
-    <link rel="alternate" hreflang={lang} href={url} />
-    <link rel="alternate" hreflang={other} href={new URL(`/${other}/`, SITE.url).href} />
-    <link rel="alternate" hreflang="x-default" href={new URL("/es/", SITE.url).href} />
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" content={c.title} />
-    <meta property="og:description" content={c.description} />
+    {Object.entries(alternates).map(([l, p]) => <link rel="alternate" hreflang={l} href={abs(p!)} />)}
+    {alternates.es && <link rel="alternate" hreflang="x-default" href={abs(alternates.es)} />}
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — Blog (${lang.toUpperCase()})`} href={abs(`/${lang}/rss.xml`)} />
+    <link rel="author" href="/humans.txt" />
+
+    <!-- Open Graph / redes sociales -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`${SITE.name} — Portfolio`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:locale" content={lang === "es" ? "es_MX" : "en_US"} />
-    <meta property="og:image" content={new URL("/paco.jpg", SITE.url).href} />
-    <meta name="twitter:card" content="summary" />
-    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <meta property="og:locale:alternate" content={lang === "es" ? "en_US" : "es_MX"} />
+    <meta property="og:image" content={abs(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — ${c.role}`} />
+    {ogType === "profile" && <meta property="profile:first_name" content="Francisco" />}
+    {ogType === "profile" && <meta property="profile:last_name" content="Acosta" />}
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs(image)} />
+
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <noscript><style>html.anim [data-reveal]{opacity:1!important}</style></noscript>
+    {vercelAnalytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}
+    {vercelAnalytics && <script is:inline defer src="/_vercel/speed-insights/script.js"></script>}
   </head>
   <body>
     <a
@@ -55,10 +99,12 @@ const ld = {
     <div aria-hidden="true" class="fixed inset-0 -z-10 overflow-hidden bg-neutral-950">
       <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(120,119,198,0.18),transparent)]"></div>
     </div>
+    <div data-progress-bar aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-amber-200 to-sky-300"></div>
     <slot />
     <script>
       import "../scripts/animations";
       import "../scripts/parallax";
+      import "../scripts/scroll-scenes";
     </script>
   </body>
 </html>

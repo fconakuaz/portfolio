@@ -1,0 +1,36 @@
+---
+import Icon from "./Icon.astro";
+import { t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+  /** En la portada los enlaces son anclas; en otras páginas apuntan a la portada. */
+  home?: boolean;
+  /** Página equivalente en el otro idioma. */
+  langHref?: string;
+  showBlog?: boolean;
+}
+const { lang, home = false, langHref, showBlog = false } = Astro.props;
+const c = t[lang];
+const base = home ? "" : `/${lang}/`;
+const navIds = ["about", "skills", "cloud", "experience", "projects", "ai", "leadership", "contact"] as const;
+---
+
+<header class="sticky top-0 z-40 border-b border-white/5 bg-neutral-950/90">
+  <div class="mx-auto flex max-w-280 items-center justify-between gap-x-4 px-4 py-4">
+    <nav aria-label={c.navLabel} class="flex flex-wrap gap-x-5 gap-y-1 text-sm opacity-90 lg:text-base">
+      {navIds.map((id) => (
+        <a data-nav={home ? "" : undefined} href={`${base}#${id}`} class="transition hover:text-amber-200 aria-[current]:text-amber-200">{c.nav[id]}</a>
+      ))}
+      {showBlog && <a href={`/${lang}/blog/`} class="transition hover:text-amber-200">Blog</a>}
+    </nav>
+    <div class="flex shrink-0 items-center gap-x-2">
+      <button type="button" data-theme-toggle aria-label={c.themeLabel} title={c.themeLabel} class="grid size-8 place-items-center rounded-full border border-white/10 transition hover:bg-white/10">
+        <span data-theme-icon class="grid place-items-center">
+          <Icon name="sun" size={16} class="theme-sun" /><Icon name="moon" size={16} class="theme-moon" />
+        </span>
+      </button>
+      <a href={langHref ?? c.langSwitch.href} hreflang={lang === "es" ? "en" : "es"} class="shrink-0 rounded-full border border-white/10 px-3 py-1 text-sm transition hover:bg-white/10">{c.langSwitch.label}</a>
+    </div>
+  </div>
+</header>

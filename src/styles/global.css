@@ -10,6 +10,7 @@
 
 html {
   color-scheme: dark;
+  transition: background-color 0.3s;
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
 }
@@ -64,19 +65,88 @@ html.anim [data-reveal] {
   opacity: 1;
 }
 
-/* Marquesina: bordes desvanecidos; sin movimiento, las filas se acomodan */
-.marquee > div {
-  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+/* ---------- Tema claro ----------
+   Tailwind 4 genera los colores como variables, así que basta con
+   redefinir la paleta: "white" pasa a ser casi negro, los fondos neutros
+   se aclaran y los acentos se oscurecen para mantener el contraste. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f6f5f2;
+  --color-accent: #b45309;
+  --color-white: #0f0f12;
+  --color-neutral-950: #f6f5f2;
+  --color-neutral-900: #ffffff;
+  --color-neutral-600: #a3a3a3;
+  --color-neutral-400: #57534e;
+  --color-neutral-200: #292524;
+  --color-amber-100: #92400e;
+  --color-amber-200: #b45309;
+  --color-amber-300: #d97706;
+  --color-sky-200: #0369a1;
+  --color-sky-300: #0284c7;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
 }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --color-ink: #f6f5f2;
+    --color-accent: #b45309;
+    --color-white: #0f0f12;
+    --color-neutral-950: #f6f5f2;
+    --color-neutral-900: #ffffff;
+    --color-neutral-600: #a3a3a3;
+    --color-neutral-400: #57534e;
+    --color-neutral-200: #292524;
+    --color-amber-100: #92400e;
+    --color-amber-200: #b45309;
+    --color-amber-300: #d97706;
+    --color-sky-200: #0369a1;
+    --color-sky-300: #0284c7;
+    --color-emerald-300: #047857;
+    --color-emerald-400: #059669;
+  }
+}
+/* Las ilustraciones de proyectos se quedan oscuras en ambos temas. */
+[data-art] {
+  --color-white: #fff;
+}
+
+/* Icono del botón de tema: muestra el sol en oscuro (para pasar a claro) y la luna en claro. */
+.theme-moon { display: none; }
+:root[data-theme="light"] .theme-sun { display: none; }
+:root[data-theme="light"] .theme-moon { display: block; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .theme-sun { display: none; }
+  :root:not([data-theme="dark"]) .theme-moon { display: block; }
+}
+
+/* Lenis (scroll suave) */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+html.lenis { scroll-behavior: auto; }
+
+/* Escenas: sin animación, el contenido es normal (sin altura extra ni sticky). */
 @media (prefers-reduced-motion: reduce) {
-  .marquee ul {
-    width: auto;
-    flex-wrap: wrap;
-  }
-  .marquee > div {
-    mask-image: none;
-  }
-  .marquee [data-dup] {
-    display: none;
-  }
+  [data-scene] { height: auto !important; }
+  [data-scene] > div { position: static; height: auto; padding-block: 6rem; }
 }
+html:not(.anim) [data-scene] { height: auto; }
+html:not(.anim) [data-scene] > div { position: static; height: auto; padding-block: 6rem; }
+
+/* Tipografía de artículos del blog */
+.prose { font-size: 1.125rem; line-height: 1.8; }
+.prose > * + * { margin-top: 1.25em; }
+.prose h2 { margin-top: 2.2em; font-size: 1.6rem; font-weight: 600; color: var(--color-white); line-height: 1.3; }
+.prose h3 { margin-top: 1.8em; font-size: 1.25rem; font-weight: 600; color: var(--color-white); }
+.prose a { color: var(--color-sky-200); text-decoration: underline; text-underline-offset: 3px; }
+.prose strong { color: var(--color-white); font-weight: 600; }
+.prose ul { list-style: disc; padding-left: 1.4em; }
+.prose ol { list-style: decimal; padding-left: 1.4em; }
+.prose li + li { margin-top: 0.4em; }
+.prose blockquote { border-left: 3px solid var(--color-amber-200); padding-left: 1em; opacity: 0.9; font-style: italic; }
+.prose :not(pre) > code { font-size: 0.9em; padding: 0.15em 0.4em; border-radius: 6px; background: color-mix(in oklab, var(--color-white) 8%, transparent); }
+.prose pre { overflow-x: auto; padding: 1.1em 1.3em; border-radius: 14px; font-size: 0.9rem; line-height: 1.6; border: 1px solid color-mix(in oklab, var(--color-white) 10%, transparent); }
+.prose img { border-radius: 14px; }

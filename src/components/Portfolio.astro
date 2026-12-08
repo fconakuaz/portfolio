@@ -6,9 +6,13 @@ import IconLinkedin from "../icons/IconLinkedin.astro";
 import CodeCard from "./CodeCard.astro";
 import Icon from "./Icon.astro";
 import ProjectArt from "./ProjectArt.astro";
+import SiteHeader from "./SiteHeader.astro";
+import SiteFooter from "./SiteFooter.astro";
+import { profileGraph } from "../lib/seo";
+import { getPosts } from "../lib/blog";
 import {
   SITE, JOBS, SKILL_GROUPS, CLOUD, AI_GROUPS, PROJECTS, LEADERSHIP, ADR,
-  COMMUNICATION, EDUCATION, CERTS, t, type Lang,
+  COMMUNICATION, EDUCATION, CERTS, OTHER_TECH, OTHER_PROJECTS, RECOMMENDATIONS, t, type Lang,
 } from "../i18n/data";
 
 interface Props {
@@ -17,6 +21,7 @@ interface Props {
 const { lang } = Astro.props;
 const c = t[lang];
 const [user, domain] = SITE.email.split("@");
+const showBlog = (await getPosts(lang)).length > 0;
 
 const fmt = (ym: string) => {
   const [y, m] = ym.split("-").map(Number);
@@ -35,16 +40,18 @@ const duration = (start: string, end: string | null) => {
 const initials = (n: string) =>
   n.split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).map((w) => w[0]).join("").slice(0, 2);
 
-const navIds = ["about", "skills", "cloud", "experience", "projects", "ai", "leadership", "contact"] as const;
 const DOTS = Array.from({ length: 24 * 12 });
-const MARQUEE = [
-  SKILL_GROUPS.flatMap((g) => g.items).filter((_, i) => i % 2 === 0),
-  [...SKILL_GROUPS.flatMap((g) => g.items).filter((_, i) => i % 2 === 1), ...CLOUD.platforms],
-];
 const AWS_COLORS: Record<string, string> = {
   compute: "#fb923c", integration: "#f472b6", data: "#60a5fa", ai: "#34d399", security: "#f87171", ops: "#a78bfa",
 };
-const bento = ["lg:col-span-3", "lg:col-span-3", "lg:col-span-2", "lg:col-span-2", "lg:col-span-2"];
+// Lista única de tecnologías (para el contador).
+const TECHS = [...new Set(SKILL_GROUPS.flatMap((g) => g.items))];
+const HIGHLIGHTS = [
+  { icon: "briefcase", n: 18, suffix: "+", label: c.years },
+  { icon: "users", n: JOBS.length, suffix: "", label: c.statCompanies },
+  { icon: "code-xml", n: TECHS.length, suffix: "+", label: c.techs },
+  { icon: "award", n: CERTS.length, suffix: "", label: c.certsTitle.toLowerCase() },
+];
 
 const pill = "inline-flex items-center gap-x-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:bg-white/10 md:text-base";
 const section = "mx-auto w-full max-w-5xl px-4 pb-28";
@@ -53,26 +60,17 @@ const chip = "rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm";
 const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border border-amber-200/20 bg-gradient-to-br from-amber-200/15 to-sky-300/5 text-amber-200";
 ---
 
-<Layout lang={lang}>
-  <header class="sticky top-0 z-40 border-b border-white/5 bg-neutral-950/90">
-    <div class="mx-auto flex max-w-280 items-center justify-between gap-x-4 px-4 py-4">
-      <nav aria-label="Principal" class="flex flex-wrap gap-x-5 gap-y-1 text-sm opacity-90 lg:text-base">
-        {navIds.map((id) => (
-          <a data-nav href={`#${id}`} class="transition hover:text-amber-200 aria-[current]:text-amber-200">{c.nav[id]}</a>
-        ))}
-      </nav>
-      <a href={c.langSwitch.href} hreflang={lang === "es" ? "en" : "es"} class="shrink-0 rounded-full border border-white/10 px-3 py-1 text-sm transition hover:bg-white/10">{c.langSwitch.label}</a>
-    </div>
-  </header>
+<Layout lang={lang} jsonLd={profileGraph(lang)}>
+  <SiteHeader lang={lang} home showBlog={showBlog} />
 
   <main id="main">
     <!-- Hero -->
-    <section class="relative mx-auto grid w-full max-w-280 items-center gap-12 px-4 pt-20 pb-28 lg:grid-cols-[1fr_440px]">
+    <section data-hero-scene class="relative mx-auto grid w-full max-w-280 items-center gap-12 px-4 pt-16 pb-10 lg:grid-cols-[1fr_440px]">
       <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 grid grid-cols-24 place-items-center [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]">
         {DOTS.map(() => <span data-dot class="size-1 rounded-full bg-white/20"></span>)}
       </div>
-      <div>
-        <img data-hero class="mb-6 size-24 rounded-full object-cover ring-2 ring-white/10" src="/paco.jpg" alt={SITE.name} width="96" height="96" fetchpriority="high" />
+      <div class="min-w-0">
+        <img data-hero class="mb-6 size-24 rounded-full object-cover ring-2 ring-white/10" src="/paco.webp" alt={SITE.name} width="96" height="96" fetchpriority="high" />
         <h1 class="mb-4 text-3xl font-bold text-white md:text-4xl lg:text-6xl">
           <span data-hero class="block text-xl font-light text-sky-200 md:text-2xl">{c.hello}</span>
           <span data-split class="block overflow-hidden pb-1">{SITE.name}</span>
@@ -90,62 +88,119 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
       <CodeCard />
     </section>
 
-    <!-- About -->
-    <section id="about" class={section}>
-      <div class="grid gap-10 lg:grid-cols-[1fr_300px]">
-        <div>
-          <h2 class="mb-6 text-3xl font-semibold text-white" data-reveal>{c.aboutTitle}</h2>
-          <div class="space-y-4 text-lg text-pretty" data-reveal>{c.about.map((p) => <p>{p}</p>)}</div>
-        </div>
-        <div class="grid grid-cols-2 content-start gap-4 lg:grid-cols-1" data-reveal>
-          <div class={card}><p class="text-5xl font-bold text-amber-200"><span data-count="18">18</span>+</p><p class="opacity-80">{c.years}</p></div>
-          <div class={card}><p class="text-5xl font-bold text-sky-200"><span data-count={JOBS.length}>{JOBS.length}</span></p><p class="opacity-80">{c.statCompanies}</p></div>
-          <div class={`${card} col-span-2 flex items-center gap-x-4 lg:col-span-1`}><span class={iconBox}><Icon name="graduation-cap" /></span><p class="opacity-90">{c.statDegree}</p></div>
-        </div>
-      </div>
+    <!-- Logros + declaración (sin escena fijada: nada de espacio vacío) -->
+    <section class="mx-auto w-full max-w-280 px-4 pb-24" aria-label={c.highlightsLabel}>
+      <ul data-highlights class="relative grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] lg:grid-cols-4">
+        <span data-beam aria-hidden="true" class="pointer-events-none absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r from-transparent via-amber-200 to-transparent opacity-0"></span>
+        {HIGHLIGHTS.map((h, i) => (
+          <li data-hl class={`spot relative flex flex-col gap-y-1 p-6 md:p-8 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+            <span data-hl-icon class="inline-block self-start text-amber-200/80"><Icon name={h.icon} size={22} /></span>
+            <span data-hl-num class="mt-2 inline-block origin-left text-4xl font-bold tracking-tight text-white md:text-5xl"><span data-count={h.n}>{h.n}</span>{h.suffix}</span>
+            <span class="text-sm opacity-70">{h.label}</span>
+          </li>
+        ))}
+      </ul>
     </section>
 
-    <!-- Skills: marquesina + bento -->
+    <!-- About: una línea + tres pilares -->
+    <section id="about" class={section}>
+      <p class="mb-3 text-sm tracking-widest text-amber-200 uppercase" data-reveal>{c.aboutTitle}</p>
+      <h2 data-lead class="mb-12 max-w-4xl text-3xl leading-tight font-semibold text-balance text-white md:text-5xl">{c.aboutLead}</h2>
+      <ul class="grid gap-4 md:grid-cols-3" data-stagger="up">
+        {c.pillars.map((p) => (
+          <li class={`${card} flex flex-col gap-y-3`}>
+            <span class={iconBox}><Icon name={p.icon} /></span>
+            <h3 class="text-lg text-white">{p.title}</h3>
+            <p class="text-sm leading-relaxed opacity-80 text-pretty">{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Skills: ficha técnica con pestañas por categoría -->
     <section id="skills" class={section}>
-      <h2 class="mb-8 text-3xl font-semibold text-white" data-reveal>{c.skillsTitle}</h2>
-      <div class="marquee mb-10 space-y-3" aria-hidden="true">
-        {MARQUEE.map((row, r) => (
-          <div class="overflow-hidden">
-            <ul data-marquee={r % 2 ? "right" : "left"} class="flex w-max gap-3">
-              {[...row, ...row].map((n, k) => <li data-dup={k >= row.length ? "" : undefined} class={`${chip} whitespace-nowrap text-base`}>{n}</li>)}
-            </ul>
-          </div>
-        ))}
+      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-3xl font-semibold text-white" data-title>{c.skillsTitle}</h2>
+          <p class="mt-2 text-lg opacity-80" data-reveal>{c.skillsText}</p>
+        </div>
       </div>
-      <div class="grid gap-4 lg:grid-cols-6">
-        {SKILL_GROUPS.map((g, i) => (
-          <article class={`${card} ${bento[i]}`} data-reveal data-tilt>
-            <div class="mb-4 flex items-center gap-x-3">
-              <span class={iconBox}><Icon name={g.icon} /></span>
-              <div>
-                <h3 class="text-lg text-white">{g.title[lang]}</h3>
-                <p class="text-xs opacity-60">{g.items.length} {c.techs}</p>
+
+      <div class="grid gap-6 lg:grid-cols-[320px_1fr]" data-skills>
+        <div role="tablist" aria-label={c.skillsTitle} aria-orientation="vertical" class="relative hidden flex-col gap-1 self-start lg:flex" data-tabs hidden>
+          <!-- Indicador que se desliza bajo la pestaña activa, con barra de progreso del avance automático -->
+          <span data-tab-indicator aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
+            <span class="absolute inset-y-2 left-0 w-0.5 rounded-full bg-amber-200"></span>
+            <span data-tab-progress class="absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-gradient-to-r from-amber-200/70 to-sky-300/70"></span>
+          </span>
+          {SKILL_GROUPS.map((g, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${g.id}`}
+              aria-controls={`panel-${g.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-tab={g.id}
+              class="group relative z-10 flex items-center gap-x-3 rounded-xl px-4 py-3 text-left whitespace-nowrap transition hover:bg-white/[0.03]"
+            >
+              <span class="w-6 font-mono text-xs opacity-50">{String(i + 1).padStart(2, "0")}</span>
+              <span data-tab-icon class="text-white/60 transition group-aria-selected:text-amber-200"><Icon name={g.icon} size={18} /></span>
+              <span class="flex-1 text-white/70 transition group-hover:text-white group-aria-selected:text-white">{g.title[lang]}</span>
+              <span class="rounded-full bg-white/5 px-2 py-0.5 text-xs tabular-nums opacity-70"><span data-count={g.items.length}>{g.items.length}</span></span>
+            </button>
+          ))}
+        </div>
+
+        <div class="grid content-start gap-6 lg:min-h-[31rem]">
+          {SKILL_GROUPS.map((g, i) => (
+            <div
+              role="tabpanel"
+              id={`panel-${g.id}`}
+              aria-labelledby={`tab-${g.id}`}
+              data-panel={g.id}
+              class={`${card} overflow-hidden lg:p-8`}
+              data-reveal={i === 0 ? "" : undefined}
+            >
+              <span data-panel-glow aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-amber-200/10 blur-3xl"></span>
+              <div class="relative mb-6 flex items-center gap-x-4">
+                <span data-panel-icon class={iconBox}><Icon name={g.icon} /></span>
+                <div class="overflow-hidden">
+                  <h3 data-panel-title class="text-xl text-white">{g.title[lang]}</h3>
+                  {g.blurb && <p data-panel-blurb class="text-sm opacity-70">{g.blurb[lang]}</p>}
+                </div>
+                <span class="ms-auto hidden font-mono text-5xl font-bold text-white/5 sm:block" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               </div>
+              <ul class="relative grid grid-cols-2 gap-x-4 text-sm sm:gap-x-10 sm:text-base">
+                {g.items.map((n) => (
+                  <li data-skill-item class="group relative flex min-w-0 items-center gap-x-2.5 py-2.5 sm:gap-x-3 sm:py-3">
+                    <span data-skill-dot class="size-1.5 shrink-0 rounded-full bg-amber-200/80 transition group-hover:scale-150 group-hover:bg-amber-200"></span>
+                    <span class="transition group-hover:translate-x-1 group-hover:text-white">{n}</span>
+                    <span data-skill-line aria-hidden="true" class="absolute inset-x-0 bottom-0 h-px origin-left bg-white/5"></span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            {g.blurb && <p class="mb-4 text-sm opacity-80 text-pretty">{g.blurb[lang]}</p>}
-            <ul data-chips class="flex flex-wrap gap-2">{g.items.map((n) => <li class={chip}>{n}</li>)}</ul>
-          </article>
-        ))}
+          ))}
+        </div>
       </div>
+      <p class="mt-8 text-sm text-pretty opacity-70" data-reveal>
+        <span class="text-amber-200/90">{c.otherTech}:</span> {OTHER_TECH.join(" · ")}
+      </p>
     </section>
 
     <!-- Cloud -->
     <section id="cloud" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-reveal>{c.cloudTitle}</h2>
+      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.cloudTitle}</h2>
       <p class="mb-8 max-w-prose text-lg opacity-80" data-reveal>{c.cloudText}</p>
       <div class="grid gap-4 lg:grid-cols-[280px_1fr]">
         <div class={card} data-reveal>
           <div class="mb-4 flex items-center gap-x-3"><span class={iconBox}><Icon name="cloud" /></span><h3 class="text-lg text-white">{c.platformsTitle}</h3></div>
-          <ul class="space-y-2">{CLOUD.platforms.map((n) => <li class="flex items-center gap-x-2"><span class="size-1.5 rounded-full bg-amber-200"></span>{n}</li>)}</ul>
+          <ul class="space-y-2" data-stagger="left">{CLOUD.platforms.map((n) => <li class="flex items-center gap-x-2"><span class="size-1.5 rounded-full bg-amber-200"></span>{n}</li>)}</ul>
         </div>
         <div class={card} data-reveal>
           <div class="mb-4 flex items-center gap-x-3"><span class={iconBox}><Icon name="server" /></span><h3 class="text-lg text-white">{c.awsTitle}</h3></div>
-          <ul data-chips class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          <ul data-stagger="center" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {CLOUD.aws.map((s) => (
               <li class="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-3 transition hover:-translate-y-0.5 hover:border-white/25">
                 <span class="mb-2 block h-1 w-8 rounded-full" style={`background:${AWS_COLORS[s.g]}`}></span>
@@ -160,13 +215,13 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
 
     <!-- Experience -->
     <section id="experience" class={section}>
-      <h2 class="mb-10 text-3xl font-semibold text-white" data-reveal>{c.experienceTitle}</h2>
+      <h2 class="mb-10 text-3xl font-semibold text-white" data-title>{c.experienceTitle}</h2>
       <ol class="relative ms-3 ps-8">
         <span data-tline aria-hidden="true" class="absolute inset-y-0 start-0 w-px bg-linear-to-b from-amber-200/70 via-sky-300/30 to-white/5"></span>
         {JOBS.map((j, i) => {
           const role = typeof j.role === "object" ? j.role[lang] : c.roles[j.role];
           return (
-            <li class="relative mb-8" data-reveal>
+            <li class="relative mb-8" data-reveal={i % 2 ? "right" : "left"}>
               <span class={`absolute top-6 -start-[2.35rem] size-3 rounded-full ring-4 ring-neutral-950 ${i === 0 ? "bg-emerald-400" : "bg-amber-200"}`}>
                 {i === 0 && <span class="absolute inset-0 animate-ping rounded-full bg-emerald-400/60"></span>}
               </span>
@@ -188,41 +243,85 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
       </ol>
     </section>
 
+    <!-- Escena 2: zoom de la captura destacada (estilo Apple) -->
+    {PROJECTS[0].image && (
+      <section data-scene="zoom" class="relative h-[260vh]">
+        <div class="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden px-4 [perspective:1200px]">
+          <div data-zoom-copy class="mb-8 text-center">
+            <p class="text-sm tracking-widest text-amber-200 uppercase">{c.zoomKicker}</p>
+            <h2 class="mt-2 text-4xl font-bold text-white md:text-6xl">{c.zoomTitle}</h2>
+          </div>
+          <div data-zoom-frame class="w-full max-w-6xl overflow-hidden rounded-[2rem] border-[10px] border-neutral-800 bg-neutral-900 shadow-2xl shadow-black/50">
+            <img src={PROJECTS[0].image.src} alt={PROJECTS[0].image.alt[lang]} width="1920" height="1080" loading="lazy" decoding="async" class="block h-auto w-full" />
+          </div>
+        </div>
+      </section>
+    )}
+
     <!-- Projects -->
     <section id="projects" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-reveal>{c.projectsTitle}</h2>
+      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.projectsTitle}</h2>
       <p class="mb-8 text-lg opacity-80" data-reveal>{c.projectsText}</p>
       <div class="grid gap-5 md:grid-cols-3">
-        {PROJECTS.map((p, i) => (
-          <article class={`${card} ${i === 0 ? "md:col-span-3 grid items-center gap-6 lg:grid-cols-[1.4fr_1fr]" : ""}`} data-reveal data-tilt={i === 0 ? undefined : ""}>
-            {p.image ? (
-              <div class="overflow-hidden rounded-xl border border-white/10">
-                <img src={p.image.src} data-parallax={p.image.depth} data-strength="1.4" alt={p.image.alt[lang]} width="1920" height="1080" loading="lazy" decoding="async" class="block h-auto w-full" />
+        {PROJECTS.map((p, i) => {
+          const featured = !!p.featured;
+          const flip = featured && i % 2 === 1;
+          return (
+            <article
+              class={`${card} ${featured ? "grid items-center gap-8 md:col-span-3 lg:grid-cols-[1.35fr_1fr]" : "flex flex-col"}`}
+              data-reveal={featured ? (flip ? "right" : "left") : undefined}
+              data-project
+              data-tilt={featured ? undefined : ""}
+            >
+              <div class={flip ? "lg:order-2" : ""}>
+                {p.image ? (
+                  <div class="group overflow-hidden rounded-xl border border-white/10" data-reveal="clip">
+                    <img
+                      src={p.image.src}
+                      data-parallax={p.image.depth}
+                      data-strength={p.image.depth ? "1.4" : undefined}
+                      alt={p.image.alt[lang]}
+                      width="1280"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      class="block aspect-[16/10] h-auto w-full object-cover object-top transition duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                ) : p.art && <ProjectArt kind={p.art} />}
               </div>
-            ) : p.art && <ProjectArt kind={p.art} />}
-            <div class={i === 0 ? "" : "mt-4"}>
-              <h3 class={`${i === 0 ? "text-3xl" : "text-xl"} text-white`}>{p.name}</h3>
-              {p.description && <p class="mt-2 text-pretty opacity-90">{p.description[lang]}</p>}
-              {p.technologies && <ul class="mt-4 flex flex-wrap gap-2">{p.technologies.map((x) => <li class={chip}>{x}</li>)}</ul>}
-            </div>
-          </article>
-        ))}
+              <div class={`${featured ? "" : "mt-5 flex flex-1 flex-col"}`}>
+                {p.badge && <p data-badge class="mb-3 inline-flex items-center gap-x-1.5 self-start rounded-full border border-amber-200/30 bg-amber-200/10 px-3 py-1 text-xs text-amber-200"><Icon name={i === 0 ? "award" : i === 1 ? "sparkles" : "badge-check"} size={14} />{p.badge[lang]}</p>}
+                <h3 class={`${featured ? "text-3xl md:text-4xl" : "text-xl"} font-semibold text-white`}>{p.name}</h3>
+                {p.description && <p class={`mt-3 text-pretty opacity-85 ${featured ? "md:text-lg" : "flex-1 text-sm"}`}>{p.description[lang]}</p>}
+                {p.technologies && <ul class="mt-5 flex flex-wrap gap-2" data-chips>{p.technologies.map((x) => <li class={`${chip} ${featured ? "" : "text-xs"}`}>{x}</li>)}</ul>}
+                {(p.link || p.repo) && (
+                  <p class="mt-5 flex flex-wrap gap-3 text-sm">
+                    {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-x-1.5 rounded-full bg-amber-200 px-4 py-1.5 font-medium text-neutral-900 transition hover:bg-amber-100">{c.visitSite}<Icon name="external-link" size={14} /></a>}
+                    {p.repo && <a href={p.repo} target="_blank" rel="noopener noreferrer" class={`${pill} py-1.5! text-sm!`}><IconGithub class="size-4" />{c.sourceCode}</a>}
+                  </p>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
+      <p class="mt-6 text-sm opacity-70" data-reveal><span class="text-amber-200/90">{c.otherProjects}:</span> {OTHER_PROJECTS.join(" · ")}</p>
     </section>
 
     <!-- AI -->
     <section id="ai" class={section}>
-      <div class="mb-8 flex items-center gap-x-4" data-reveal>
-        <span class={iconBox}><Icon name="brain-circuit" /></span>
+      <div class="mb-8 flex items-center gap-x-4">
+        <span class={iconBox} data-reveal="pop"><Icon name="brain-circuit" /></span>
         <div>
-          <h2 class="text-3xl font-semibold text-white">{c.aiTitle}</h2>
+          <h2 class="text-3xl font-semibold text-white" data-title>{c.aiTitle}</h2>
           <p class="opacity-80">{c.aiText}</p>
         </div>
       </div>
       <ol class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {AI_GROUPS.map((g, i) => (
-          <li class={`${card} relative overflow-hidden`} data-reveal data-tilt>
-            <span aria-hidden="true" class="absolute -top-3 right-3 text-7xl font-bold text-white/5">{String(i + 1).padStart(2, "0")}</span>
+          <li class={`${card} relative overflow-hidden`} data-reveal="flip" data-tilt>
+            <span aria-hidden="true" data-num class="absolute -top-3 right-3 text-7xl font-bold text-white/5">{String(i + 1).padStart(2, "0")}</span>
             <div class="mb-4 flex items-center gap-x-3"><span class={iconBox}><Icon name={g.icon} /></span><h3 class="text-lg text-white">{g.title[lang]}</h3></div>
             <ul data-chips class="flex flex-wrap gap-2">{g.items.map((n) => <li class={chip}>{n}</li>)}</ul>
           </li>
@@ -232,9 +331,9 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
 
     <!-- Leadership -->
     <section id="leadership" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-reveal>{c.leadershipTitle}</h2>
+      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.leadershipTitle}</h2>
       <p class="mb-8 max-w-prose text-lg text-pretty opacity-90" data-reveal>{c.leadershipText}</p>
-      <ul data-chips class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+      <ul data-stagger="grid" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
         {LEADERSHIP.map((x) => (
           <li class="spot flex items-center gap-x-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
             <span class="text-amber-200"><Icon name={x.icon} /></span><span class="text-sm md:text-base">{x.t[lang]}</span>
@@ -243,15 +342,36 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
       </ul>
     </section>
 
+    <!-- Recomendaciones -->
+    <section id="testimonials" class={section}>
+      <h2 class="mb-8 text-3xl font-semibold text-white" data-title>{c.testimonialTitle}</h2>
+      {RECOMMENDATIONS.map((r) => (
+        <figure class={`${card} relative overflow-hidden md:p-10`} data-reveal="pop">
+          <span aria-hidden="true" class="absolute -top-4 -left-2 text-amber-200/10"><Icon name="quote" size={140} /></span>
+          <blockquote lang={r.lang} class="relative text-lg leading-relaxed text-pretty text-white/90 md:text-xl">“{r.text}”</blockquote>
+          <figcaption class="relative mt-6 flex items-center gap-x-4">
+            <span class="grid size-11 place-items-center rounded-full bg-gradient-to-br from-amber-200 to-sky-300 font-semibold text-neutral-900">{initials(r.name)}</span>
+            <span>
+              <span class="block text-white">{r.name}</span>
+              <span class="block text-sm opacity-70">{r.title} · {r.company}</span>
+            </span>
+            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" class="ms-auto hidden items-center gap-x-1.5 text-xs text-sky-200 hover:underline sm:inline-flex">
+              <IconLinkedin class="size-4" />{c.testimonialSource}
+            </a>
+          </figcaption>
+        </figure>
+      ))}
+    </section>
+
     <!-- ADR -->
     <section id="decisions" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-reveal>{c.decisionsTitle}</h2>
+      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.decisionsTitle}</h2>
       <p class="mb-8 max-w-prose opacity-80" data-reveal>{c.decisionsText}</p>
       <div class={`${card} font-mono`} data-reveal>
         <div class="mb-4 flex items-center gap-x-2 border-b border-white/10 pb-3 text-sm">
           <Icon name="file-text" size={18} class="text-amber-200" /><span class="text-white">{ADR.title}</span>
         </div>
-        <dl class="grid gap-4 text-sm md:grid-cols-2">
+        <dl class="grid gap-4 text-sm md:grid-cols-2" data-stagger="up">
           {ADR.rows.map(([k, v]) => <div><dt class="mb-1 text-xs tracking-wider text-amber-200/90 uppercase">## {k}</dt><dd class="font-sans text-pretty">{v}</dd></div>)}
         </dl>
       </div>
@@ -259,12 +379,15 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
 
     <!-- Communication: chat -->
     <section id="communication" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-reveal>{c.commTitle}</h2>
+      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.commTitle}</h2>
       <p class="mb-8 opacity-80" data-reveal>{c.commText}</p>
       <ul class="mx-auto max-w-3xl space-y-5">
         {COMMUNICATION.map((x, i) => (
-          <li class={`flex items-end gap-x-3 ${i % 2 ? "flex-row-reverse" : ""}`} data-reveal>
+          <li class={`flex items-end gap-x-3 ${i % 2 ? "flex-row-reverse" : ""}`} data-chat={i % 2 ? "right" : "left"}>
             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-amber-200 text-sm font-semibold text-neutral-900">FA</span>
+            <span data-typing hidden class={`items-center gap-1 rounded-2xl bg-white/5 px-4 py-3 ${i % 2 ? "rounded-br-sm" : "rounded-bl-sm"}`} aria-hidden="true">
+              <span class="size-1.5 rounded-full bg-white/70"></span><span class="size-1.5 rounded-full bg-white/70"></span><span class="size-1.5 rounded-full bg-white/70"></span>
+            </span>
             <figure class={`max-w-xl rounded-2xl border border-white/10 px-5 py-4 ${i % 2 ? "rounded-br-sm bg-sky-300/10" : "rounded-bl-sm bg-white/5"}`}>
               <figcaption class="mb-1 text-xs tracking-wide text-amber-200/90 uppercase">{x.topic}</figcaption>
               <blockquote lang="en" class="text-pretty">{x.text}</blockquote>
@@ -276,34 +399,49 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
 
     <!-- Education -->
     <section id="education" class={section}>
-      <h2 class="mb-8 text-3xl font-semibold text-white" data-reveal>{c.educationTitle}</h2>
+      <h2 class="mb-8 text-3xl font-semibold text-white" data-title>{c.educationTitle}</h2>
       <div class="mb-6 grid gap-4 md:grid-cols-2">
         {EDUCATION.map((e) => (
-          <div class={`${card} flex gap-x-4`} data-reveal data-tilt>
+          <div class={`${card} flex gap-x-4`} data-reveal="flip" data-tilt>
             <span class={iconBox}><Icon name="graduation-cap" /></span>
             <div><h3 class="text-white">{e[lang]}</h3><p class="mt-1 text-sm opacity-75">{e.school}</p></div>
           </div>
         ))}
       </div>
-      <ul data-chips class="flex flex-wrap gap-3">
-        {CERTS.map((x) => <li class={`${chip} inline-flex items-center gap-x-2 py-2`}><Icon name="award" size={16} class="text-amber-200" />{x}</li>)}
+      <h3 class="mb-4 text-lg text-white" data-reveal>{c.certsTitle}</h3>
+      <ul data-stagger="pop" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {CERTS.map((x) => (
+          <li class="spot flex flex-col rounded-xl border border-white/10 bg-white/[0.03] p-4">
+            <div class="mb-2 flex items-center justify-between gap-x-2 text-xs">
+              <span class="inline-flex items-center gap-x-1.5 text-amber-200"><Icon name="badge-check" size={15} />{x.issuer}</span>
+              <time class="opacity-60">{fmt(x.date)}</time>
+            </div>
+            <p class="flex-1 text-sm text-white text-pretty">{x.name}</p>
+            {x.url && (
+              <a href={x.url} target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-x-1 self-start text-xs text-sky-200 hover:underline">
+                {c.verify}<Icon name="external-link" size={13} /><span class="sr-only">: {x.name}</span>
+              </a>
+            )}
+          </li>
+        ))}
       </ul>
     </section>
 
     <!-- Contact -->
     <section id="contact" class={section}>
-      <div class="relative overflow-hidden rounded-3xl border border-amber-200/20 bg-gradient-to-br from-amber-200/10 via-neutral-900 to-sky-300/10 p-8 text-center md:p-14" data-reveal>
+      <div class="relative overflow-hidden rounded-3xl p-px" data-reveal="pop">
+        <div data-glow aria-hidden="true" class="absolute -inset-[50%] bg-[conic-gradient(from_0deg,transparent_0deg,#fde68a_60deg,transparent_120deg,transparent_180deg,#7dd3fc_240deg,transparent_300deg)] opacity-60"></div>
+        <div class="relative rounded-[calc(1.5rem-1px)] bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-8 text-center md:p-14">
         <h2 class="mb-3 text-3xl font-semibold text-white md:text-4xl">{c.contactTitle}</h2>
         <p class="mx-auto mb-8 max-w-xl text-lg opacity-90">{c.contactText}</p>
         <ul class="flex flex-wrap justify-center gap-3">
-          <li><a class={`${pill} bg-amber-200! text-neutral-900! hover:bg-amber-100!`} data-email data-user={user} data-domain={domain} href="#contact"><IconEmail class="size-5" /><span>{user} [at] {domain}</span></a></li>
+          <li><a data-magnetic class={`${pill} bg-amber-200! text-neutral-900! hover:bg-amber-100!`} data-email data-user={user} data-domain={domain} href="#contact"><IconEmail class="size-5" /><span>{user} [at] {domain}</span></a></li>
           <li><a class={pill} href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-5" /> LinkedIn</a></li>
         </ul>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-white/5 py-8 text-center text-sm opacity-70">
-    © {new Date().getFullYear()} {SITE.fullName}. {c.footer}
-  </footer>
+  <SiteFooter lang={lang} showBlog={showBlog} />
 </Layout>
