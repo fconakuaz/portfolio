@@ -199,21 +199,58 @@ if (!reduce) {
     const { chars } = splitText(name, { chars: { wrap: "clip" } });
     intro.add(chars, { translateY: ["110%", "0%"], duration: 800, delay: stagger(35) }, "-=700");
   }
-  intro.add("[data-code-line]", { opacity: [0, 1], translateX: [-12, 0], duration: 350, delay: stagger(140) }, "-=600");
-  const caret = animate("[data-caret]", { opacity: [1, 0], duration: 550, loop: true, alternate: true, ease: "steps(1)" });
-  whileVisible(document.querySelector("[data-caret]"), [caret]);
 
-  // Retícula de puntos en onda.
-  const dots = animate("[data-dot]", {
-    scale: [1, 2.2, 1],
-    opacity: [0.3, 1, 0.3],
-    duration: 1800,
-    delay: stagger(60, { grid: [24, 12], from: "center" }),
-    loop: true,
-    loopDelay: 1500,
-    ease: "inOutSine",
-  });
-  whileVisible(document.querySelector("[data-hero-scene]"), [dots]);
+  // --- Instrumento circular del hero (inspirado en animejs.com) ---
+  const orb = document.querySelector<HTMLElement>("[data-orb]");
+  if (orb) {
+    const q = <T extends Element>(sel: string) => $$<T>(sel, orb);
+    const segs = svg.createDrawable(q<SVGPathElement>("[data-orb-seg]"));
+    const bars = q<SVGRectElement>("[data-orb-bar]");
+    const dots = q<SVGCircleElement>("[data-orb-dot]");
+    const n = bars.length;
+    const mid = (n - 1) / 2;
+    // Forma de rombo: las barras del centro son las más anchas.
+    const diamond = (_?: unknown, i = 0) => 0.06 + 0.94 * (1 - Math.abs(i - mid) / mid);
+    // Forma de bloque redondeado.
+    const block = (_?: unknown, i = 0) => 0.25 + 0.75 * Math.sqrt(Math.max(0, 1 - ((i - mid) / mid) ** 2));
+
+    animate(segs, { draw: "0 0", duration: 0 });
+    animate(bars, { scaleX: 0, duration: 0 });
+    animate(dots, { scale: 0, duration: 0 });
+
+    intro
+      .add(segs, { draw: ["0 0", "0 1"], duration: 1200, delay: stagger(90), ease: "inOutQuart" }, 200)
+      .add(q("[data-orb-ticks] line"), { opacity: [0, 1], duration: 400, delay: stagger(4) }, 300)
+      .add(bars, { scaleX: diamond, duration: 900, delay: stagger(18, { from: "center" }), ease: "outExpo" }, 600)
+      .add(dots, { scale: [0, 1], duration: 500, delay: stagger(25), ease: "outBack(3)" }, 900);
+
+    // Bucles: giran los anillos, las barras alternan entre rombo y bloque, y los puntos ondulan.
+    const loops: Playable[] = [
+      animate("[data-orb-ring]", { rotate: 360, duration: 60000, ease: "linear", loop: true }),
+      animate("[data-orb-ticks]", { rotate: -360, duration: 90000, ease: "linear", loop: true }),
+      animate("[data-orb-bezel]", { rotate: 360, duration: 14000, ease: "inOutSine", loop: true }),
+      animate("[data-orb-text]", { rotate: -360, duration: 120000, ease: "linear", loop: true }),
+      animate(q("[data-orb-seg]"), { opacity: [1, 0.45], duration: 1400, delay: stagger(180), loop: true, alternate: true, ease: "inOutSine" }),
+      animate(bars, { scaleX: { from: diamond, to: block }, duration: 2200, delay: stagger(30, { from: "center" }), loop: true, alternate: true, ease: "inOutQuad", loopDelay: 400 }),
+      animate(dots, { translateY: [-55, 55], duration: 1100, delay: stagger(70), loop: true, alternate: true, ease: "inOutSine" }),
+    ];
+    // Arrancan cuando termina la entrada, y se pausan fuera de pantalla.
+    loops.forEach((l) => l.pause());
+    intro.then(() => whileVisible(orb, loops));
+
+    // Inclinación 3D suave siguiendo el cursor.
+    if (window.matchMedia("(hover: hover)").matches) {
+      const hero = document.querySelector<HTMLElement>("[data-hero-scene]");
+      orb.style.transformStyle = "preserve-3d";
+      hero?.addEventListener("pointermove", (ev) => {
+        const r = orb.getBoundingClientRect();
+        const x = (ev.clientX - (r.left + r.width / 2)) / r.width;
+        const y = (ev.clientY - (r.top + r.height / 2)) / r.height;
+        animate(orb, { rotateY: x * 14, rotateX: -y * 14, duration: 600, ease: "outQuad" });
+      });
+      hero?.addEventListener("pointerleave", () => animate(orb, { rotateX: 0, rotateY: 0, duration: 900, ease: "outElastic(1, .6)" }));
+    }
+  }
 
   // --- Franja de logros ---
   const hl = document.querySelector<HTMLElement>("[data-highlights]");

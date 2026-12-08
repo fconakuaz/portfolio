@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import IconEmail from "../icons/IconEmail.astro";
 import IconGithub from "../icons/IconGithub.astro";
 import IconLinkedin from "../icons/IconLinkedin.astro";
-import CodeCard from "./CodeCard.astro";
+import HeroOrb from "./HeroOrb.astro";
 import Icon from "./Icon.astro";
 import ProjectArt from "./ProjectArt.astro";
 import SiteHeader from "./SiteHeader.astro";
@@ -40,7 +40,6 @@ const duration = (start: string, end: string | null) => {
 const initials = (n: string) =>
   n.split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).map((w) => w[0]).join("").slice(0, 2);
 
-const DOTS = Array.from({ length: 24 * 12 });
 const AWS_COLORS: Record<string, string> = {
   compute: "#fb923c", integration: "#f472b6", data: "#60a5fa", ai: "#34d399", security: "#f87171", ops: "#a78bfa",
 };
@@ -64,28 +63,26 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
   <SiteHeader lang={lang} home showBlog={showBlog} />
 
   <main id="main">
-    <!-- Hero -->
-    <section data-hero-scene class="relative mx-auto grid w-full max-w-280 items-center gap-12 px-4 pt-16 pb-10 lg:grid-cols-[1fr_440px]">
-      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 grid grid-cols-24 place-items-center [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]">
-        {DOTS.map(() => <span data-dot class="size-1 rounded-full bg-white/20"></span>)}
-      </div>
+    <!-- Hero (estilo inspirado en animejs.com: titular grande + instrumento circular) -->
+    <section data-hero-scene class="relative mx-auto grid w-full max-w-280 items-center gap-10 px-4 pt-10 pb-12 lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[1fr_1.1fr] lg:pt-6">
       <div class="min-w-0">
-        <img data-hero class="mb-6 size-24 rounded-full object-cover ring-2 ring-white/10" src="/paco.webp" alt={SITE.name} width="96" height="96" fetchpriority="high" />
-        <h1 class="mb-4 text-3xl font-bold text-white md:text-4xl lg:text-6xl">
-          <span data-hero class="block text-xl font-light text-sky-200 md:text-2xl">{c.hello}</span>
-          <span data-split class="block overflow-hidden pb-1">{SITE.name}</span>
+        <p data-hero class="mb-6 flex items-center gap-x-3 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase">
+          <img class="size-9 rounded-full object-cover ring-1 ring-white/15" src="/paco.webp" alt={SITE.name} width="36" height="36" fetchpriority="high" />
+          <span class="inline-flex items-center gap-x-1.5"><Icon name="map-pin" size={14} />{c.location}</span>
+        </p>
+        <h1 class="mb-6 text-5xl leading-[0.95] font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
+          <span data-split class="block overflow-hidden pb-2">{SITE.name}.</span>
         </h1>
-        <p data-hero class="mb-4 text-lg text-amber-200/90 md:text-2xl">{c.role}</p>
-        <p data-hero class="mb-3 max-w-prose text-base text-pretty md:text-lg">{c.tagline}</p>
-        <p data-hero class="mb-8 max-w-prose text-sm opacity-80 md:text-base">{c.availability}</p>
-        <ul data-hero class="flex flex-wrap gap-3">
-          <li><a class={pill} href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-5" /> LinkedIn</a></li>
-          <li><a class={pill} href={SITE.github} target="_blank" rel="noopener noreferrer"><IconGithub class="size-5" /> GitHub</a></li>
-          <li><a class={pill} data-email data-user={user} data-domain={domain} href="#contact"><IconEmail class="size-5" /><span>{user} [at] {domain}</span></a></li>
+        <p data-hero class="mb-4 font-mono text-sm tracking-[0.15em] text-sky-200 uppercase">{c.role}</p>
+        <p data-hero class="mb-3 max-w-xl text-lg text-pretty opacity-90 md:text-xl">{c.tagline}</p>
+        <p data-hero class="mb-8 max-w-xl text-sm opacity-70 md:text-base">{c.availability}</p>
+        <ul data-hero class="flex flex-wrap gap-3 font-mono text-xs tracking-widest uppercase">
+          <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 transition hover:bg-white/10" data-email data-user={user} data-domain={domain} href="#contact"><IconEmail class="size-4" /><span class="normal-case tracking-normal">{user} [at] {domain}</span></a></li>
+          <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 px-4 py-2.5 transition hover:bg-white/10" href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-4" /> LinkedIn</a></li>
+          <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 px-4 py-2.5 transition hover:bg-white/10" href={SITE.github} target="_blank" rel="noopener noreferrer"><IconGithub class="size-4" /> GitHub</a></li>
         </ul>
-        <p data-hero class="mt-6 inline-flex items-center gap-x-1.5 text-sm opacity-70"><Icon name="map-pin" size={16} />{c.location}</p>
       </div>
-      <CodeCard />
+      <HeroOrb />
     </section>
 
     <!-- Logros + declaración (sin escena fijada: nada de espacio vacío) -->
