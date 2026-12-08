@@ -187,7 +187,8 @@ const sprint = ["PLAN", "BUILD", "REVIEW", "RETRO"].map((l, k) => {
     </div>
 
     <!-- Mosaicos -->
-    <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3" data-board-grid>
+    <!-- En móvil se ocultan: el tablero avanza solo por las prácticas -->
+    <ul class="hidden grid-cols-3 gap-2 md:grid" data-board-grid>
       {LEADERSHIP.map((x, i) => (
         <li>
           <button type="button" data-board-item={i} aria-pressed={i === 0 ? "true" : "false"} class="board-tile flex h-full w-full flex-col items-start gap-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left text-sm transition hover:border-white/25">

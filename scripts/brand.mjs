@@ -75,7 +75,7 @@ for (const [lang, c] of Object.entries(COPY)) {
     <div class="grid"></div>
     <svg class="badge" viewBox="0 0 300 300" fill="none" stroke-width="7" stroke-linecap="round" style="filter: drop-shadow(0 0 10px rgba(253,230,138,.35))">${ring}</svg>
     <img class="photo" src="${file("public/paco.jpg")}">
-    <h1>Francisco Acosta</h1>
+    <h1>Paco Acosta</h1>
     <p class="role">${ROLE}</p>
     <p class="stack">${c.stack}</p>
     <div class="foot"><img src="${file("public/icon.svg")}"><span>pacoacosta.dev</span><span>${c.where}</span></div>

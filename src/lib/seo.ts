@@ -9,8 +9,8 @@ export function personNode(lang: Lang) {
   return {
     "@type": "Person",
     "@id": PERSON_ID,
-    name: SITE.fullName,
-    alternateName: SITE.name,
+    name: SITE.name,
+    alternateName: [SITE.fullName, "Francisco Acosta"],
     jobTitle: t[lang].role,
     description: t[lang].description,
     image: abs("/paco.jpg"),

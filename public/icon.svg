@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Ícono grande: monograma F+A dentro del anillo segmentado del hero. -->
+  <!-- Ícono grande: monograma P+A dentro del anillo segmentado del hero. -->
   <defs>
     <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="150" y1="140" x2="370" y2="380">
       <stop offset="0" stop-color="#fde68a"/>
@@ -100,9 +100,8 @@
   </g>
   <!-- Monograma (mismo trazo que favicon.svg, escalado) -->
   <g transform="translate(256 256) scale(4.1) translate(-33 -32.5)" fill="none" stroke="url(#gm)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 49V16H39L52 49"/>
-    <path d="M39 16L26 49"/>
-    <path d="M14 32H32.7"/>
-    <path d="M29.9 39.5H48.6" stroke-linecap="butt"/>
+    <path d="M12.5 49V16H23.5A9 9 0 0 1 23.5 34H12.5"/>
+    <path d="M27.5 49L40.5 16L53.5 49"/>
+    <path d="M31.2 39.5H49.8" stroke-linecap="butt"/>
   </g>
 </svg>

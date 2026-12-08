@@ -3,7 +3,7 @@
 
 export const SITE = {
   url: "https://pacoacosta.dev",
-  name: "Francisco Acosta",
+  name: "Paco Acosta",
   fullName: "Francisco Nakú Acosta Zárate",
   email: "fconakuaz@gmail.com",
   linkedin:
@@ -271,7 +271,7 @@ const roleWord = {
 export const t = {
   es: {
     htmlLang: "es",
-    title: "Francisco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
+    title: "Paco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
     description:
       "Ingeniero de software con 18 años de experiencia. Full stack con TypeScript, React, Next.js, Node.js y NestJS. Technical Lead. Disponible para trabajo remoto internacional.",
     nav: { about: "Sobre mí", skills: "Habilidades", cloud: "Nube", experience: "Experiencia", projects: "Proyectos", ai: "IA", leadership: "Liderazgo", contact: "Contacto" },
@@ -352,7 +352,7 @@ export const t = {
     orbitCore: "PROYECTOS",
     navLabel: "Principal",
     blogTitle: "Blog",
-    blogDescription: "Notas de Francisco Acosta sobre ingeniería de software, arquitectura, liderazgo técnico, IA y nube.",
+    blogDescription: "Notas de Paco Acosta sobre ingeniería de software, arquitectura, liderazgo técnico, IA y nube.",
     blogEmpty: "Pronto publicaré mis primeros artículos sobre arquitectura, liderazgo técnico e IA.",
     readingTime: "min de lectura",
     backToBlog: "← Volver al blog",
@@ -379,7 +379,7 @@ export const t = {
   },
   en: {
     htmlLang: "en",
-    title: "Francisco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
+    title: "Paco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
     description:
       "Software engineer with 18 years of experience. Full stack with TypeScript, React, Next.js, Node.js and NestJS. Technical Lead. Available for remote work with international teams.",
     nav: { about: "About", skills: "Skills", cloud: "Cloud", experience: "Experience", projects: "Projects", ai: "AI", leadership: "Leadership", contact: "Contact" },
@@ -460,7 +460,7 @@ export const t = {
     orbitCore: "PROJECTS",
     navLabel: "Main",
     blogTitle: "Blog",
-    blogDescription: "Notes by Francisco Acosta on software engineering, architecture, technical leadership, AI and cloud.",
+    blogDescription: "Notes by Paco Acosta on software engineering, architecture, technical leadership, AI and cloud.",
     blogEmpty: "My first articles on architecture, technical leadership and AI are coming soon.",
     readingTime: "min read",
     backToBlog: "← Back to the blog",

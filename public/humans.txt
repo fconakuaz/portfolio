@@ -1,5 +1,5 @@
 /* TEAM */
-Developer: Francisco Nakú Acosta Zárate
+Developer: Paco Acosta (Francisco Nakú Acosta Zárate)
 Role: Senior Full Stack Software Engineer · Technical Lead
 Location: Xalapa, Veracruz, México
 LinkedIn: https://www.linkedin.com/in/francisco-nak%C3%BA-acosta-z%C3%A1rate-a2693681/

@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Monograma ligado F+A: la barra superior de la F es el vértice de la A
-       y la barra media de la F toca la pierna izquierda de la A. -->
+  <!-- Monograma P+A: la panza de la P toca la pierna izquierda de la A. -->
   <defs>
     <linearGradient id="fa-g" gradientUnits="userSpaceOnUse" x1="10" y1="12" x2="56" y2="54">
       <stop offset="0" stop-color="#fde68a"/>
@@ -15,9 +14,8 @@
   <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#fa-bg)"/>
   <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="none" stroke="url(#fa-g)" stroke-opacity=".35" stroke-width="1.5"/>
   <g fill="none" stroke="url(#fa-g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 49V16H39L52 49"/>
-    <path d="M39 16L26 49"/>
-    <path d="M14 32H32.7"/>
-    <path d="M29.9 39.5H48.6" stroke-linecap="butt"/>
+    <path d="M12.5 49V16H23.5A9 9 0 0 1 23.5 34H12.5"/>
+    <path d="M27.5 49L40.5 16L53.5 49"/>
+    <path d="M31.2 39.5H49.8" stroke-linecap="butt"/>
   </g>
 </svg>

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/apple-touch-icon.png" width="72" height="72" alt="Logo FA" />
+  <img src="public/apple-touch-icon.png" width="72" height="72" alt="Logo PA" />
 </p>
 
-<h1 align="center">Francisco Acosta — Portafolio</h1>
+<h1 align="center">Paco Acosta — Portafolio</h1>
 
 <p align="center">
   Senior Full Stack Software Engineer · Technical Lead<br />
