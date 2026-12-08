@@ -41,7 +41,7 @@
   - JSON-LD (`ProfilePage`, `Person`, `BlogPosting`).
   - Imágenes Open Graph propias, `hreflang`, canonical y sitemap.
   - `llms.txt` para buscadores con IA.
-  - Verificación de Search Console y analítica opcional.
+  - Verificación de Search Console y Vercel Web Analytics.
 - **Seguro:**
   - CSP estricta sin scripts inline, HSTS y demás headers.
   - Email ofuscado.
@@ -58,7 +58,7 @@
 | Iconos | Lucide (`@lucide/astro`) |
 | Tipografía | Onest Variable (auto-hospedada) |
 | Calidad | TypeScript estricto, `astro check`, GitHub Actions, Dependabot |
-| Hosting | Vercel |
+| Hosting y analítica | Vercel, Vercel Web Analytics |
 
 ## Inicio rápido
 
@@ -163,7 +163,7 @@ Lo que ya viene incluido:
    2. Vuelve a desplegar y verifica.
    3. Envía `https://<tu-dominio>/sitemap-index.xml`.
 2. **Bing Webmaster Tools:** igual, con `PUBLIC_BING_SITE_VERIFICATION`. También puedes importar desde Search Console.
-3. **Analítica sin cookies:** activa *Web Analytics* y *Speed Insights* en Vercel y define `PUBLIC_VERCEL_ANALYTICS=true`.
+3. **Analítica sin cookies:** ya viene instalada (`@vercel/analytics`). Solo verifica que *Web Analytics* esté activado en el panel de Vercel.
 4. **LinkedIn:**
    - Pon la URL del portafolio en tu perfil (sección *Contacto* y *Destacados*).
    - Usa el [Post Inspector](https://www.linkedin.com/post-inspector/) para refrescar la vista previa.
@@ -192,7 +192,7 @@ Ideas de temas que posicionan bien para tu perfil:
   - Versiones fijadas con `pnpm-lock.yaml`.
   - `pnpm.overrides` para parches de dependencias transitivas.
   - `pnpm audit` en CI y Dependabot semanal.
-- **Privacidad:** el email se arma en el cliente. No hay formularios ni cookies, y la analítica (Vercel, sin cookies) solo se activa si la configuras.
+- **Privacidad:** el email se arma en el cliente. No hay formularios ni cookies. La analítica es Vercel Web Analytics, sin cookies y sin datos personales.
 
 ## Despliegue
 

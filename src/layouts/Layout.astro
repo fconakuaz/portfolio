@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Analytics from "@vercel/analytics/astro";
 import { SITE, t, type Lang } from "../i18n/data";
 
 interface Props {
@@ -35,10 +36,9 @@ const {
 const abs = (p: string) => new URL(p, SITE.url).href;
 const url = abs(path);
 
-// Verificación de buscadores y analítica: opcionales, por variables de entorno (ver .env.example).
+// Verificación de buscadores: opcional, por variables de entorno (ver .env.example).
 const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
 const bingVerification = import.meta.env.PUBLIC_BING_SITE_VERIFICATION;
-const vercelAnalytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === "true";
 ---
 
 <!doctype html>
@@ -87,8 +87,8 @@ const vercelAnalytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === "true";
     {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <noscript><style>html.anim [data-reveal]{opacity:1!important}</style></noscript>
-    {vercelAnalytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}
-    {vercelAnalytics && <script is:inline defer src="/_vercel/speed-insights/script.js"></script>}
+    <!-- Vercel Web Analytics: sin cookies; solo envía datos en producción en Vercel. -->
+    <Analytics />
   </head>
   <body>
     <a
