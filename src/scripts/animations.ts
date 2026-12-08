@@ -421,11 +421,21 @@ if (reel) {
   const N = seq.length;
   const word = reel.querySelector<HTMLElement>("[data-reel-word]")!;
   const cat = reel.querySelector<HTMLElement>("[data-reel-cat]")!;
-  const count = reel.querySelector<SVGTextElement>("[data-reel-count]")!;
+  const count = reel.querySelector<SVGTSpanElement>("[data-reel-count]")!;
   const marker = reel.querySelector<SVGCircleElement>("[data-reel-marker]")!;
   const ticks = $$<SVGLineElement>("[data-reel-tick]", reel);
   const arcs = $$<SVGPathElement>("[data-reel-arc]", reel);
+  const logos = $$("[data-reel-logo]", reel);
   const firstOf = (g: number) => seq.findIndex((x) => x.g === g);
+  let shownLogo = 0;
+  const showLogo = (k: number) => {
+    if (k === shownLogo) return;
+    const prev = logos[shownLogo], next = logos[k];
+    shownLogo = k;
+    if (reduce) { prev.style.opacity = "0"; next.style.opacity = "1"; return; }
+    animate(prev, { opacity: [1, 0], scale: [1, 0.5], rotate: [0, -20], duration: 260, ease: "inQuad" });
+    animate(next, { opacity: [0, 1], scale: [1.5, 1], rotate: [20, 0], duration: 600, delay: 120, ease: "outBack(1.8)" });
+  };
   const pos = { k: 0.5 }; // posición del marcador, en "tecnologías"
   let i = 0;
   let timer: number | undefined;
@@ -438,6 +448,7 @@ if (reel) {
   };
   const paint = () => {
     const { g } = seq[i];
+    showLogo(i);
     count.textContent = String(i + 1).padStart(2, "0");
     cat.textContent = `${String(g + 1).padStart(2, "0")} · ${titles[g]}`;
     cat.style.color = colors[g];
