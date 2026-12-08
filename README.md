@@ -1,48 +1,61 @@
-# Astro Starter Kit: Basics
+# Portafolio — Francisco Acosta
+
+Sitio personal bilingüe (ES/EN), construido con **Astro 7**, **Tailwind CSS 4** y **anime.js 5**, desplegado en **Vercel**.
+
+## Desarrollo
 
 ```sh
-npm create astro@latest -- --template basics
+nvm use          # Node 24 (ver .nvmrc)
+pnpm install
+pnpm dev         # http://localhost:4321/es/
+pnpm build       # astro check + build estático en dist/
+pnpm preview
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/basics)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/basics)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/basics/devcontainer.json)
+## Dónde editar el contenido
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Todo el contenido está en **`src/i18n/data.ts`**:
 
-![just-the-basics](https://github.com/withastro/astro/assets/2244813/a0a5533c-a856-4198-8470-2d67b1d7c554)
+| Qué | Constante |
+| --- | --- |
+| Datos de contacto | `SITE` |
+| Habilidades (con estado: producción / personal / aprendiendo) | `SKILL_GROUPS`, `CLOUD_GROUPS`, `AI_GROUPS` |
+| Experiencia laboral | `JOBS` |
+| Proyectos profesionales y personales | `PROFESSIONAL_PROJECTS`, `PLANNED_PROJECTS` (plantilla `Project`) |
+| Liderazgo, ADR de ejemplo, comunicación técnica | `LEADERSHIP`, `ADR`, `COMMUNICATION` |
+| Educación y certificaciones | `EDUCATION`, `CERTS` |
+| Textos de interfaz por idioma | `t.es`, `t.en` |
 
-## 🚀 Project Structure
+Regla: no se publican métricas, empleos ni certificaciones que no sean reales, ni detalles confidenciales de clientes.
 
-Inside of your Astro project, you'll see the following folders and files:
+Para agregar un proyecto, añade un objeto `Project` y llena solo los campos que quieras mostrar. `diagram` genera automáticamente un diagrama de arquitectura animado.
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-└── package.json
+## Imágenes con parallax 3D
+
+Las imágenes con `data-parallax` se vuelven `<img-auto-parallax>` en el cliente. Para no descargar el modelo de IA en cada visita, el mapa de profundidad se genera una vez en local (requiere macOS por `sips`):
+
+```sh
+pnpm depth public/paco.jpg   # → public/paco.depth.png
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Después, en el `<img>`: `data-parallax="/paco.depth.png"`. Los modelos ONNX/WASM se excluyen del build (`astro.config.mjs`).
 
-## 🧞 Commands
+## Idioma
 
-All commands are run from the root of the project, from a terminal:
+- `/es/` y `/en/` son páginas estáticas.
+- `/` redirige según `Accept-Language` (reglas en `vercel.json`) y, fuera de Vercel, según `navigator.language` (`public/redirect.js`).
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Seguridad
 
-## 👀 Want to learn more?
+- Headers en `vercel.json`: CSP sin scripts inline, HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP.
+- El email se arma en el cliente para reducir el scraping.
+- Animaciones con mejora progresiva: el contenido es visible sin JS y se respeta `prefers-reduced-motion`.
+- CI (`.github/workflows/ci.yml`): `pnpm audit` + `astro check` + build. Dependabot semanal.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Despliegue (Vercel)
+
+1. Importa el repositorio en Vercel (framework: Astro, detectado automáticamente).
+2. Build: `pnpm build` · Output: `dist`.
+3. Si usas otro dominio, actualiza `site` en `astro.config.mjs`, `SITE.url` en `src/i18n/data.ts` y `public/robots.txt`.
+
+No se requieren variables de entorno.

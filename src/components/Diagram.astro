@@ -1,0 +1,41 @@
+---
+// Diagrama de arquitectura simple (flujo horizontal) que se dibuja con anime.js.
+interface Props {
+  nodes: string[];
+  label: string;
+}
+const { nodes, label } = Astro.props;
+const W = 132, H = 44, GAP = 34, PAD = 8;
+const width = PAD * 2 + nodes.length * W + (nodes.length - 1) * GAP;
+const height = H + PAD * 2;
+---
+
+<div class="overflow-x-auto">
+  <svg
+    data-diagram
+    viewBox={`0 0 ${width} ${height}`}
+    class="min-w-130 w-full"
+    role="img"
+    aria-label={`${label}: ${nodes.join(" → ")}`}
+  >
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 10 5 0 10z" fill="#fde68a"></path>
+      </marker>
+    </defs>
+    {
+      nodes.map((n, i) => {
+        const x = PAD + i * (W + GAP);
+        return (
+          <g data-node>
+            <rect x={x} y={PAD} width={W} height={H} rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(186,230,253,0.45)" />
+            <text x={x + W / 2} y={PAD + H / 2 + 5} text-anchor="middle" font-size="14" fill="#e5e5e5">{n}</text>
+            {i < nodes.length - 1 && (
+              <line data-edge x1={x + W + 3} y1={PAD + H / 2} x2={x + W + GAP - 3} y2={PAD + H / 2} stroke="#fde68a" stroke-width="1.5" marker-end="url(#arrow)" />
+            )}
+          </g>
+        );
+      })
+    }
+  </svg>
+</div>

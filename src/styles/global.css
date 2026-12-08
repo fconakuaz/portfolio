@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+
+@theme {
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --color-ink: #050505;
+  --color-accent: #fde68a;
+  --color-sky: #bae6fd;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  @apply bg-ink font-sans font-light text-neutral-200 antialiased;
+  min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Las animaciones solo ocultan el contenido cuando JS está activo y
+   el usuario no pidió reducir el movimiento. */
+html.anim [data-reveal] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.char {
+  display: inline-block;
+}
+
+@utility grid-cols-24 {
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+}
+
+/* Brillo que sigue al cursor en tarjetas */
+.spot {
+  position: relative;
+  isolation: isolate;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 50%), rgba(253, 230, 138, 0.1), transparent 45%);
+}
+.spot:hover::before {
+  opacity: 1;
+}

@@ -1,0 +1,320 @@
+---
+import Layout from "../layouts/Layout.astro";
+import IconEmail from "../icons/IconEmail.astro";
+import IconGithub from "../icons/IconGithub.astro";
+import IconLinkedin from "../icons/IconLinkedin.astro";
+import IconWork from "../icons/IconWork.astro";
+import IconCode from "../icons/IconCode.astro";
+import CodeCard from "./CodeCard.astro";
+import Diagram from "./Diagram.astro";
+import ProjectCover from "./ProjectCover.astro";
+import {
+  SITE, JOBS, SKILL_GROUPS, CLOUD_GROUPS, AI_GROUPS, PROFESSIONAL_PROJECTS,
+  PLANNED_PROJECTS, LEADERSHIP, ADR, COMMUNICATION, EDUCATION, CERTS, t,
+  type Lang, type Skill, type Status,
+} from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const [user, domain] = SITE.email.split("@");
+
+const fmt = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  return `${c.months[m - 1]} ${y}`;
+};
+const nav = (["about", "skills", "experience", "projects", "ai", "leadership", "contact"] as const).map(
+  (id) => [id, c.nav[id]] as const,
+);
+
+const dot: Record<Status, string> = {
+  prod: "bg-emerald-400",
+  personal: "bg-sky-400",
+  learning: "bg-amber-300",
+  worked: "bg-neutral-400",
+};
+const pill =
+  "inline-flex items-center gap-x-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:bg-white/10 md:text-base";
+const h2 = "mb-8 flex items-center gap-x-2 text-2xl font-semibold text-white";
+const section = "mx-auto w-full max-w-185 px-4 pb-24";
+const card = "spot rounded-xl border border-white/10 bg-white/5 p-5";
+const initials = (n: string) => n.split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).map((w) => w[0]).join("").slice(0, 2);
+const DOTS = Array.from({ length: 24 * 12 });
+---
+
+<Layout lang={lang}>
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-neutral-950/90">
+    <div class="mx-auto flex max-w-280 items-center justify-between gap-x-4 px-4 py-4">
+      <nav aria-label="Principal" class="flex flex-wrap gap-x-5 gap-y-1 text-sm opacity-90 lg:text-base">
+        {
+          nav.map(([id, label]) => (
+            <a data-nav href={`#${id}`} class="transition hover:text-amber-200 aria-[current]:text-amber-200">
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+      <a
+        href={c.langSwitch.href}
+        hreflang={lang === "es" ? "en" : "es"}
+        class="shrink-0 rounded-full border border-white/10 px-3 py-1 text-sm transition hover:bg-white/10"
+        >{c.langSwitch.label}</a
+      >
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="relative mx-auto grid w-full max-w-280 items-center gap-12 px-4 pt-20 pb-28 lg:grid-cols-[1fr_440px]">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 grid grid-cols-24 place-items-center [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]">
+        {DOTS.map(() => <span data-dot class="size-1 rounded-full bg-white/20"></span>)}
+      </div>
+      <div>
+      <div data-hero class="mb-6 size-24 overflow-hidden rounded-full ring-2 ring-white/10"><img data-parallax="/paco.depth.png" class="size-24 rounded-full object-cover" src="/paco.jpg" alt={SITE.name} width="96" height="96" fetchpriority="high" /></div>
+      <h1 class="mb-4 text-3xl font-bold text-white md:text-4xl lg:text-6xl">
+        <span data-hero class="block text-xl font-light text-sky-200 md:text-2xl">{c.hello}</span>
+        <span data-split class="block overflow-hidden pb-1">{SITE.name}</span>
+      </h1>
+      <p data-hero class="mb-4 text-lg text-amber-200/90 md:text-2xl">{c.role}</p>
+      <p data-hero class="mb-3 max-w-prose text-base text-pretty md:text-lg">{c.tagline}</p>
+      <p data-hero class="mb-8 max-w-prose text-sm opacity-80 md:text-base">{c.availability}</p>
+      <ul data-hero class="flex flex-wrap gap-3">
+        <li>
+          <a class={pill} href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-5" /> LinkedIn</a>
+        </li>
+        <li>
+          <a class={pill} href={SITE.github} target="_blank" rel="noopener noreferrer"><IconGithub class="size-5" /> GitHub</a>
+        </li>
+        <li>
+          <a class={pill} data-email data-user={user} data-domain={domain} href="#contact">
+            <IconEmail class="size-5" /><span>{user} [at] {domain}</span>
+          </a>
+        </li>
+      </ul>
+      <p data-hero class="mt-6 text-sm opacity-70">{c.location}</p>
+      </div>
+      <CodeCard />
+    </section>
+
+    <!-- About -->
+    <section id="about" class={section}>
+      <h2 class={h2} data-reveal>{c.aboutTitle}</h2>
+      <div class="space-y-4 text-lg text-pretty" data-reveal>
+        {c.about.map((p) => <p>{p}</p>)}
+      </div>
+      <dl class="mt-8 inline-block rounded-xl border border-white/10 bg-white/5 px-6 py-4" data-reveal>
+        <dd class="text-4xl font-bold text-amber-200"><span data-count="18">18</span>+</dd>
+        <dt class="text-sm opacity-80">{c.years}</dt>
+      </dl>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" class={section}>
+      <h2 class={h2} data-reveal><IconCode class="size-6" />{c.skillsTitle}</h2>
+      <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs opacity-80" data-reveal>
+        <span>{c.legendTitle}:</span>
+        {
+          (Object.keys(dot) as Status[]).map((k) => (
+            <span class="inline-flex items-center gap-x-1.5"><span class={`size-2 rounded-full ${dot[k]}`}></span>{c.legend[k]}</span>
+          ))
+        }
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {
+          SKILL_GROUPS.map((g) => (
+            <div class={card} data-reveal>
+              <h3 class="mb-2 text-lg text-amber-200/90">{g.title[lang]}</h3>
+              {g.note && <p class="mb-3 text-sm opacity-75 text-pretty">{g.note[lang]}</p>}
+              <ul data-chips class="flex flex-wrap gap-2">
+                {g.items.map((i: Skill) => (
+                  <li class="inline-flex items-center gap-x-1.5 rounded-full bg-white/10 px-3 py-1 text-sm">
+                    {i.s && <span class={`size-1.5 rounded-full ${dot[i.s]}`}></span>}{i.n}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Cloud & DevOps -->
+    <section id="cloud" class={section}>
+      <h2 class={h2} data-reveal>{c.cloudTitle}</h2>
+      <div class="grid gap-4">
+        {
+          CLOUD_GROUPS.map((g) => (
+            <div class={card} data-reveal>
+              <h3 class="mb-2 text-lg text-amber-200/90">{g.title[lang]}</h3>
+              {g.note && <p class="mb-3 text-sm opacity-75 text-pretty">{g.note[lang]}</p>}
+              <ul data-chips class="flex flex-wrap gap-2">
+                {g.items.map((i: Skill) => (
+                  <li class="inline-flex items-center gap-x-1.5 rounded-full bg-white/10 px-3 py-1 text-sm">
+                    {i.s && <span class={`size-1.5 rounded-full ${dot[i.s]}`}></span>}{i.n}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section id="experience" class={section}>
+      <h2 class={h2} data-reveal><IconWork class="size-6" />{c.experienceTitle}</h2>
+      <ol class="relative ms-3 ps-6">
+        <span data-tline aria-hidden="true" class="absolute inset-y-0 start-0 w-px bg-linear-to-b from-amber-200/60 to-white/10"></span>
+        {
+          JOBS.map((j) => {
+            const role = typeof j.role === "object" ? j.role[lang] : c.roles[j.role];
+            return (
+              <li class="relative mb-10" data-reveal>
+                <span class="absolute top-2 -start-[1.85rem] size-2.5 rounded-full bg-amber-200 ring-4 ring-neutral-950"></span>
+                <time class="text-sm text-sky-200">{fmt(j.start)} – {j.end ? fmt(j.end) : c.present}</time>
+                <h3 class="mt-1 flex items-center gap-x-3 text-xl font-normal text-white"><span aria-hidden="true" class="grid size-9 place-items-center rounded-lg border border-white/10 bg-gradient-to-br from-amber-200/25 to-sky-300/10 text-sm font-semibold text-amber-100">{initials(j.company)}</span>{j.company}</h3>
+                <p class="text-amber-200/80">{role}</p>
+                {j.place && <p class="text-sm opacity-70">{j.place}</p>}
+                {j.stack && <p class="mt-2 text-sm text-pretty">{j.stack}</p>}
+              </li>
+            );
+          })
+        }
+      </ol>
+    </section>
+
+    <!-- Projects -->
+    <section id="projects" class={section}>
+      <h2 class={h2} data-reveal>{c.profProjects}</h2>
+      <p class="mb-5 text-sm opacity-75 text-pretty" data-reveal>{c.profNote}</p>
+      <ul class="mb-14 grid gap-3 sm:grid-cols-2">
+        {
+          PROFESSIONAL_PROJECTS.map((p, i) => (
+            <li class={card} data-reveal data-tilt>
+              <ProjectCover name={p.name} index={i} />
+              <h3 class="text-lg text-white">{p.name}</h3>
+              <p class="text-sm text-emerald-300">{c.professional} · Softtek</p>
+            </li>
+          ))
+        }
+      </ul>
+      <h2 class="mb-2 text-xl font-semibold text-white" data-reveal>{c.plannedTitle}</h2>
+      <p class="mb-5 text-sm opacity-75" data-reveal>{c.plannedNote}</p>
+      <ul class="grid gap-3">
+        {
+          PLANNED_PROJECTS.map((p) => (
+            <li class={card} data-reveal>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-lg text-white">{p.name}</h3>
+                <span class="rounded-full border border-amber-300/40 px-2 py-0.5 text-xs text-amber-200">{c.planned}</span>
+              </div>
+              {p.description && <p class="mt-1 text-pretty">{p.description[lang]}</p>}
+              {p.technologies && <p class="mt-2 text-sm opacity-75">{p.technologies.join(" · ")}</p>}
+              {p.diagram && (
+                <figure class="mt-4">
+                  <figcaption class="mb-2 text-xs tracking-wide uppercase opacity-60">{c.archLabel}</figcaption>
+                  <Diagram nodes={p.diagram} label={c.archLabel} />
+                </figure>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- AI -->
+    <section id="ai" class={section}>
+      <h2 class={h2} data-reveal>{c.aiTitle}</h2>
+      <p class="mb-6 rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-sm text-pretty" data-reveal>{c.aiNote}</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {
+          AI_GROUPS.map((g) => (
+            <div class={card} data-reveal>
+              <h3 class="mb-3 text-lg text-amber-200/90">{g.title[lang]}</h3>
+              <ul data-chips class="flex flex-wrap gap-2">
+                {g.items.map((i) => (
+                  <li class="inline-flex items-center gap-x-1.5 rounded-full bg-white/10 px-3 py-1 text-sm">
+                    <span class={`size-1.5 rounded-full ${dot.learning}`}></span>{i}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Leadership -->
+    <section id="leadership" class={section}>
+      <h2 class={h2} data-reveal>{c.leadershipTitle}</h2>
+      <p class="mb-5 text-lg text-pretty" data-reveal>{c.leadershipText}</p>
+      <ul class="grid gap-x-6 gap-y-2 sm:grid-cols-2" data-reveal>
+        {LEADERSHIP.map((x) => <li class="flex gap-x-2"><span class="text-amber-200">▹</span>{x[lang]}</li>)}
+      </ul>
+    </section>
+
+    <!-- Decisions / ADR -->
+    <section id="decisions" class={section}>
+      <h2 class={h2} data-reveal>{c.decisionsTitle}</h2>
+      <p class="mb-5 text-sm opacity-75 text-pretty" data-reveal>{c.decisionsText}</p>
+      <div class={card} data-reveal>
+        <h3 class="mb-3 font-mono text-base text-white">{ADR.title}</h3>
+        <dl class="space-y-3 text-sm md:text-base">
+          {ADR.rows.map(([k, v]) => (
+            <div><dt class="text-amber-200/90">{k}</dt><dd class="text-pretty">{v}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <!-- Technical communication -->
+    <section id="communication" class={section}>
+      <h2 class={h2} data-reveal>{c.commTitle}</h2>
+      <p class="mb-5 opacity-80" data-reveal>{c.commText}</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {
+          COMMUNICATION.map((x) => (
+            <figure class={card} data-reveal>
+              <figcaption class="mb-2 text-sm text-amber-200/90">{x.topic}</figcaption>
+              <blockquote lang="en" class="text-pretty">{x.text}</blockquote>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section id="education" class={section}>
+      <h2 class={h2} data-reveal>{c.educationTitle}</h2>
+      <ul class="mb-10 space-y-5">
+        {EDUCATION.map((e) => (<li data-reveal><h3 class="text-lg text-white">{e.school}</h3><p class="opacity-80">{e[lang]}</p></li>))}
+      </ul>
+      <h3 class="mb-3 text-lg text-amber-200/90" data-reveal>{c.certsTitle}</h3>
+      <ul class="list-inside list-disc space-y-1 marker:text-amber-200" data-reveal>
+        {CERTS.map((x) => <li>{x}</li>)}
+      </ul>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class={section}>
+      <h2 class={h2} data-reveal>{c.contactTitle}</h2>
+      <p class="mb-6 text-lg" data-reveal>{c.contactText}</p>
+      <ul class="flex flex-wrap gap-3" data-reveal>
+        <li>
+          <a class={pill} data-email data-user={user} data-domain={domain} href="#contact">
+            <IconEmail class="size-5" /><span>{user} [at] {domain}</span>
+          </a>
+        </li>
+        <li>
+          <a class={pill} href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-5" /> LinkedIn</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/5 py-8 text-center text-sm opacity-70">
+    © {new Date().getFullYear()} {SITE.fullName}. {c.footer}
+  </footer>
+</Layout>

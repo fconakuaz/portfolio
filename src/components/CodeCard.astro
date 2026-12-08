@@ -1,0 +1,28 @@
+---
+// Ventana de código del hero: cada línea se escribe con anime.js.
+const k = "text-sky-300", s = "text-amber-200", p = "text-neutral-400", b = "text-emerald-300";
+const lines: [string, string][][] = [
+  [[k, "const "], ["text-white", "engineer"], [p, " = {"]],
+  [[p, "  name: "], [s, '"Francisco Acosta"'], [p, ","]],
+  [[p, "  role: "], [s, '"Technical Lead @ Softtek"'], [p, ","]],
+  [[p, "  experience: "], [s, '"18 years"'], [p, ","]],
+  [[p, "  stack: ["], [s, '"TypeScript"'], [p, ", "], [s, '"React"'], [p, ","]],
+  [[p, "          "], [s, '"Next.js"'], [p, ", "], [s, '"NestJS"'], [p, "],"]],
+  [[p, "  learning: ["], [s, '"AWS"'], [p, ", "], [s, '"AI agents"'], [p, "],"]],
+  [[p, "  location: "], [s, '"Xalapa, MX"'], [p, ","]],
+  [[p, "  remote: "], [b, "true"], [p, ","]],
+  [[p, "};"]],
+];
+---
+
+<div data-hero data-tilt class="spot relative rounded-2xl border border-white/10 bg-neutral-900/80 shadow-2xl shadow-indigo-500/10" aria-hidden="true">
+  <div class="flex items-center gap-1.5 border-b border-white/10 px-4 py-3">
+    <span class="size-3 rounded-full bg-red-400/80"></span>
+    <span class="size-3 rounded-full bg-amber-300/80"></span>
+    <span class="size-3 rounded-full bg-emerald-400/80"></span>
+    <span class="ms-3 font-mono text-xs opacity-60">engineer.ts</span>
+  </div>
+  <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-6"><code>{lines.map((ln, i) => (
+    <span data-code-line class="block"><span class="me-4 select-none text-neutral-600">{String(i + 1).padStart(2, " ")}</span>{ln.map(([cls, txt]) => <span class={cls}>{txt}</span>)}{i === lines.length - 1 && <span data-caret class="ms-1 inline-block h-4 w-2 translate-y-0.5 bg-amber-200"></span>}</span>
+  ))}</code></pre>
+</div>
