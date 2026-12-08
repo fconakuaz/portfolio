@@ -1,0 +1,90 @@
+---
+// Educación y certificaciones al estilo de la demo "Auto layout" de animejs.com:
+// títulos como "boletos" con un birrete que se dibuja, y certificaciones que se filtran
+// por emisor y cambian entre cuadrícula y lista con createLayout.
+import Icon from "./Icon.astro";
+import { CERTS, EDUCATION, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+
+const DEGREES = [
+  { abbr: "M.Sc.", ...EDUCATION[0], color: "#fbbf24" },
+  { abbr: lang === "es" ? "Ing." : "B.Eng.", ...EDUCATION[1], color: "#22d3ee" },
+];
+const ISSUER_COLORS: Record<string, string> = {
+  Anthropic: "#f59e0b",
+  Certiprof: "#a78bfa",
+  Cisco: "#22d3ee",
+  "LinkedIn Learning": "#60a5fa",
+};
+const issuers = [...new Set(CERTS.map((x) => x.issuer))];
+const fmt = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  return `${c.months[m - 1]} ${y}`;
+};
+const initials = (s: string) => s.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+---
+
+<section id="education" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="edu-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.eduKicker}</p>
+  <h2 id="edu-title" class="mb-10 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.educationTitle}</h2>
+
+  <!-- Títulos como boletos -->
+  <ul class="mb-14 grid gap-4 md:grid-cols-2" data-stagger="up">
+    {DEGREES.map((d) => (
+      <li data-degree class="relative flex overflow-hidden rounded-2xl border border-white/10 bg-neutral-900">
+        <div class="relative grid w-32 shrink-0 place-items-center border-r border-dashed border-white/15 p-4 md:w-40" style={`background:${d.color}14`}>
+          <span data-degree-cap style={`color:${d.color}`}><Icon name="graduation-cap" size={44} /></span>
+          <span class="absolute -top-3 -right-3 size-6 rounded-full bg-neutral-950"></span>
+          <span class="absolute -right-3 -bottom-3 size-6 rounded-full bg-neutral-950"></span>
+        </div>
+        <div class="min-w-0 p-5">
+          <p data-degree-abbr class="font-mono text-4xl font-bold tracking-tight md:text-5xl" style={`color:${d.color}`}>{d.abbr}</p>
+          <p class="mt-2 text-white text-pretty">{d[lang]}</p>
+          <p class="mt-1 text-sm opacity-60">{d.school}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <!-- Certificaciones: filtro + vista con animación de layout -->
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <h3 class="text-xl font-semibold text-white">{c.certsTitle} <span class="font-mono text-sm opacity-50">({CERTS.length})</span></h3>
+    <div class="flex flex-wrap items-center gap-2 font-mono text-xs" data-cert-controls hidden>
+      <div role="group" aria-label={c.certsFilter} class="flex flex-wrap gap-1.5">
+        <button type="button" data-cert-filter="all" aria-pressed="true" class="cert-btn">{c.certsAll}</button>
+        {issuers.map((is) => (
+          <button type="button" data-cert-filter={is} aria-pressed="false" class="cert-btn" style={`--ic:${ISSUER_COLORS[is] ?? "#fde68a"}`}>{is}</button>
+        ))}
+      </div>
+      <span class="mx-1 h-5 w-px bg-white/10"></span>
+      <button type="button" data-cert-view aria-pressed="false" class="cert-btn" aria-label={c.certsView}>
+        <span data-view-grid>▦ {c.certsGrid}</span><span data-view-list hidden>☰ {c.certsList}</span>
+      </button>
+    </div>
+  </div>
+
+  <ul data-certs class="certs grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {CERTS.map((x) => (
+      <li data-cert data-issuer={x.issuer} class="cert spot flex gap-x-4 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+        <span class="cert-mark grid size-11 shrink-0 place-items-center rounded-lg font-mono text-sm font-bold" style={`color:${ISSUER_COLORS[x.issuer] ?? "#fde68a"}; background:${ISSUER_COLORS[x.issuer] ?? "#fde68a"}1f`}>{initials(x.issuer)}</span>
+        <div class="min-w-0 flex-1">
+          <p class="mb-1 flex items-center justify-between gap-x-2 font-mono text-[11px] tracking-wider uppercase">
+            <span style={`color:${ISSUER_COLORS[x.issuer] ?? "#fde68a"}`}>{x.issuer}</span>
+            <time class="opacity-60">{fmt(x.date)}</time>
+          </p>
+          <p class="text-sm text-white text-pretty">{x.name}</p>
+          {x.url && (
+            <a href={x.url} target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-x-1 text-xs text-sky-200 hover:underline">
+              {c.verify}<Icon name="external-link" size={12} /><span class="sr-only">: {x.name}</span>
+            </a>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

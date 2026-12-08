@@ -1,0 +1,162 @@
+---
+// "Editor" de trayectoria inspirado en el editor de animejs.com:
+// pistas por empresa sobre una línea de tiempo 2008 → hoy, un cabezal que la recorre
+// y un panel de parámetros con la empresa activa. Las cifras clave van en la barra de transporte.
+import { CERTS, JOBS, SKILL_GROUPS, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+
+const toMonths = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  return y * 12 + (m - 1);
+};
+const now = new Date();
+const nowYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+const START = toMonths("2008-01");
+const END = toMonths(nowYm) + 1;
+const SPAN = END - START;
+const pct = (m: number) => ((m - START) / SPAN) * 100;
+
+const COLORS = ["#a3e635", "#34d399", "#22d3ee", "#60a5fa", "#a78bfa", "#fbbf24"];
+const fmt = (ym: string) => {
+  const [y, m] = ym.split("-").map(Number);
+  return `${c.months[m - 1]} ${y}`;
+};
+const tracks = [...JOBS]
+  .sort((a, b) => toMonths(a.start) - toMonths(b.start))
+  .map((j, i) => {
+    const s = toMonths(j.start);
+    const e = j.end ? toMonths(j.end) + 1 : END;
+    const role = typeof j.role === "object" ? j.role[lang] : c.roles[j.role];
+    const years = Math.floor((e - s) / 12), months = (e - s) % 12;
+    const dur = lang === "es"
+      ? [years && `${years} ${years === 1 ? "año" : "años"}`, months && `${months} ${months === 1 ? "mes" : "meses"}`].filter(Boolean).join(" ")
+      : [years && `${years} ${years === 1 ? "yr" : "yrs"}`, months && `${months} ${months === 1 ? "mo" : "mos"}`].filter(Boolean).join(" ");
+    return { ...j, role, s, e, left: pct(s), width: pct(e) - pct(s), color: COLORS[i % COLORS.length], period: `${fmt(j.start)} – ${j.end ? fmt(j.end) : c.present}`, dur };
+  });
+
+const years = Array.from({ length: Math.floor(SPAN / 12) + 1 }, (_, i) => 2008 + i);
+const techCount = new Set(SKILL_GROUPS.flatMap((g) => g.items)).size;
+const STATS = [
+  { n: 18, suffix: "+", label: c.years, color: "#a3e635" },
+  { n: JOBS.length, suffix: "", label: c.statCompanies, color: "#22d3ee" },
+  { n: techCount, suffix: "+", label: c.techs, color: "#fbbf24" },
+  { n: CERTS.length, suffix: "", label: c.certsTitle.toLowerCase(), color: "#f472b6" },
+];
+const last = tracks[tracks.length - 1];
+---
+
+<section id="experience" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="career-title">
+  <div class="mb-8">
+    <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.experienceTitle}</p>
+    <h2 id="career-title" class="text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.careerTitle}</h2>
+    <p class="mt-3 text-lg opacity-70" data-reveal>{c.careerText}</p>
+  </div>
+
+  <div
+    data-career
+    data-start={START}
+    data-span={SPAN}
+    class="overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 font-mono text-xs shadow-2xl shadow-black/40"
+  >
+    <!-- Barra de ventana -->
+    <div class="flex items-center gap-x-3 border-b border-white/10 px-4 py-2.5">
+      <span class="flex gap-1.5" aria-hidden="true">
+        <span class="size-3 rounded-full bg-red-400/80"></span><span class="size-3 rounded-full bg-amber-300/80"></span><span class="size-3 rounded-full bg-emerald-400/80"></span>
+      </span>
+      <span class="mx-auto w-full max-w-md truncate rounded-md bg-white/5 px-3 py-1 text-center opacity-60">francisco-acosta.dev / career.timeline</span>
+    </div>
+
+    <div class="grid lg:grid-cols-[180px_1fr_290px]">
+      <!-- Pistas -->
+      <div class="hidden border-r border-white/10 lg:block">
+        <p class="border-b border-white/10 px-4 py-2.5 text-white">{c.careerTracks}</p>
+        <ul>
+          {tracks.map((tr, i) => (
+            <li data-track-name={i} class="flex h-9 items-center gap-x-2 px-4 opacity-60 transition">
+              <span class="size-2 shrink-0 rounded-full" style={`background:${tr.color}`}></span>
+              <span class="truncate">{tr.company}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Línea de tiempo -->
+      <div class="relative min-w-0 border-white/10">
+        <div data-career-ruler class="relative h-9 cursor-pointer border-b border-white/10" title={c.careerSeek}>
+          {years.map((y, i) => (
+            <span class="absolute bottom-0 flex flex-col items-start" style={`left:${pct(START + i * 12)}%`}>
+              {i % 2 === 0 && <span class="mb-1 -translate-x-1/2 text-[10px] opacity-50">{y}</span>}
+              <span class={`w-px bg-white/30 ${i % 2 === 0 ? "h-2" : "h-1"}`}></span>
+            </span>
+          ))}
+        </div>
+        <div data-career-lanes class="relative cursor-pointer">
+          {tracks.map((tr, i) => (
+            <div class="relative h-9 border-b border-white/5">
+              <div
+                data-track={i}
+                data-s={tr.s}
+                data-e={tr.e}
+                data-company={tr.company}
+                data-role={tr.role}
+                data-period={tr.period}
+                data-dur={tr.dur}
+                data-stack={tr.stack ?? (tr.place ?? "")}
+                class="absolute top-1.5 bottom-1.5 flex origin-left items-center overflow-hidden rounded-md px-2 text-[11px] font-semibold whitespace-nowrap transition-[filter,box-shadow]"
+                style={`left:${tr.left}%; width:${tr.width}%; background:${tr.color}; color:#0b0b10`}
+              >
+                ▷ {tr.company}
+              </div>
+            </div>
+          ))}
+          <!-- Cabezal -->
+          <div data-playhead class="pointer-events-none absolute top-[-2.25rem] bottom-0 w-px bg-red-500" style="left:100%">
+            <span class="absolute -top-0.5 left-1/2 size-2.5 -translate-x-1/2 rotate-45 bg-red-500"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parámetros -->
+      <dl data-career-params class="hidden border-l border-white/10 lg:block">
+        <p class="border-b border-white/10 px-4 py-2.5 text-white">{c.careerParams}</p>
+        {[
+          ["company", c.careerCompany, last.company],
+          ["role", c.careerRole, last.role],
+          ["period", c.careerPeriod, last.period],
+          ["dur", c.careerDuration, last.dur],
+          ["stack", c.careerStack, last.stack ?? last.place ?? ""],
+        ].map(([k, label, v]) => (
+          <div class="grid grid-cols-[68px_1fr] items-center gap-x-2 border-b border-white/5 px-4 py-2">
+            <dt class="opacity-50">{label}</dt>
+            <dd data-param={k} class="rounded bg-white/5 px-2 py-1 leading-snug text-white">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <!-- Transporte: controles, año y cifras -->
+    <div class="flex flex-wrap items-center gap-2 border-t border-white/10 px-3 py-2.5">
+      <button type="button" data-career-restart class="grid size-8 place-items-center rounded-md bg-white/5 transition hover:bg-white/10" aria-label={c.careerRestart}>
+        <span aria-hidden="true">⏮</span>
+      </button>
+      <button type="button" data-career-play class="grid size-8 place-items-center rounded-md bg-white/5 transition hover:bg-white/10" aria-label={c.careerPause}>
+        <span data-icon-pause aria-hidden="true">❚❚</span><span data-icon-play hidden aria-hidden="true">▶</span>
+      </button>
+      <span class="career-chip flex items-center gap-x-2 rounded-md px-3 py-1.5" style="background:#a3e6351f; color:#bef264" aria-live="off">
+        <span data-career-year class="tabular-nums">{now.getFullYear()}</span><span class="opacity-70">{c.careerYear}</span>
+      </span>
+      <span class="mx-1 hidden h-5 w-px bg-white/10 sm:block"></span>
+      {STATS.map((s) => (
+        <span class="career-chip flex items-center gap-x-2 rounded-md px-3 py-1.5" style={`background:${s.color}1f; color:${s.color}`}>
+          <span class="text-sm font-bold tabular-nums"><span data-count={s.n}>{s.n}</span>{s.suffix}</span>
+          <span class="opacity-80">{s.label}</span>
+        </span>
+      ))}
+    </div>
+  </div>
+</section>

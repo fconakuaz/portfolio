@@ -1,0 +1,73 @@
+---
+// Nube y DevOps como un pipeline de despliegue animado (estilo editor de animejs.com):
+// un paquete recorre git push → CI/CD → Docker → Terraform → Kubernetes → Nube,
+// cada etapa se enciende al pasar y, al llegar, los servicios de AWS se encienden en onda.
+import Icon from "./Icon.astro";
+import { CLOUD, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+
+const STAGES = [
+  { label: "git push", sub: "GitHub · GitLab", color: "#a3e635" },
+  { label: "CI/CD", sub: "Actions · GitLab CI", color: "#22d3ee" },
+  { label: "Docker", sub: "build · test", color: "#60a5fa" },
+  { label: "Terraform", sub: "IaC · plan · apply", color: "#a78bfa" },
+  { label: "Kubernetes", sub: "EKS · ECS", color: "#f472b6" },
+  { label: "Cloud", sub: "Azure · AWS · GCP", color: "#fbbf24" },
+];
+const X0 = 90, STEP = 164, Y = 80;
+const AWS_COLORS: Record<string, string> = {
+  compute: "#fb923c", integration: "#f472b6", data: "#60a5fa", ai: "#34d399", security: "#f87171", ops: "#a78bfa",
+};
+---
+
+<section id="cloud" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="cloud-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.pipelineKicker}</p>
+  <h2 id="cloud-title" class="mb-3 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.cloudTitle}</h2>
+  <p class="mb-8 max-w-prose text-lg opacity-80" data-reveal>{c.cloudText}</p>
+
+  <div data-pipeline class="overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 font-mono text-xs shadow-2xl shadow-black/40" data-reveal="pop">
+    <!-- Barra de ventana con estado del despliegue -->
+    <div class="flex items-center gap-x-3 border-b border-white/10 px-4 py-2.5">
+      <span class="flex gap-1.5" aria-hidden="true"><span class="size-3 rounded-full bg-red-400/80"></span><span class="size-3 rounded-full bg-amber-300/80"></span><span class="size-3 rounded-full bg-emerald-400/80"></span></span>
+      <span class="truncate opacity-60">deploy.pipeline</span>
+      <span data-pipeline-status class="ms-auto inline-flex items-center gap-x-2 rounded-md bg-emerald-400/10 px-2.5 py-1 text-emerald-300">
+        <span class="size-1.5 rounded-full bg-current"></span><span data-status-text>{c.pipelineDone}</span>
+      </span>
+    </div>
+
+    <!-- Etapas -->
+    <div class="overflow-x-auto">
+      <svg viewBox="0 0 1000 160" class="block w-full min-w-[720px]" aria-hidden="true">
+        <path id="pipe-route" d={`M${X0} ${Y} L${X0 + STEP * (STAGES.length - 1)} ${Y}`} fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="2" stroke-dasharray="4 6" class="text-white" />
+        <path data-pipe-progress d={`M${X0} ${Y} L${X0 + STEP * (STAGES.length - 1)} ${Y}`} fill="none" stroke="#fbbf24" stroke-opacity=".6" stroke-width="2" />
+        {STAGES.map((st, i) => (
+          <g data-stage={i} style={`transform-origin:${X0 + STEP * i}px ${Y}px`}>
+            <rect x={X0 + STEP * i - 66} y={Y - 30} width="132" height="60" rx="12" fill="#0b0b10" stroke={st.color} stroke-opacity=".35" stroke-width="1.5" data-stage-box />
+            <text x={X0 + STEP * i} y={Y - 4} text-anchor="middle" font-size="15" font-weight="700" fill={st.color} font-family="ui-monospace, monospace">{st.label}</text>
+            <text x={X0 + STEP * i} y={Y + 16} text-anchor="middle" font-size="10.5" fill="#fff" fill-opacity=".55" font-family="ui-monospace, monospace">{st.sub}</text>
+          </g>
+        ))}
+        <circle data-pipe-packet r="7" fill="#fbbf24" />
+      </svg>
+    </div>
+
+    <!-- Servicios de AWS -->
+    <div class="border-t border-white/10 p-4">
+      <p class="mb-3 flex items-center gap-x-2 text-white"><Icon name="cloud" size={14} class="text-amber-200" />{c.awsTitle}</p>
+      <ul data-aws class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        {CLOUD.aws.map((s) => (
+          <li data-aws-tile class="relative overflow-hidden rounded-lg border border-white/10 bg-white/5 px-3 py-2.5" style={`--svc:${AWS_COLORS[s.g]}`}>
+            <span class="mb-1.5 block h-1 w-6 rounded-full" style={`background:${AWS_COLORS[s.g]}`}></span>
+            <span class="text-white">{s.n}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 opacity-60">{c.platformsTitle}: {CLOUD.platforms.join(" · ")}</p>
+    </div>
+  </div>
+</section>

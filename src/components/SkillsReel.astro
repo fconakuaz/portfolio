@@ -1,0 +1,117 @@
+---
+// Habilidades al estilo del hero de animejs.com: un instrumento circular con un arco de
+// color por categoría (proporcional a sus tecnologías), una marca por tecnología y un
+// marcador que recorre el anillo; al lado, un rodillo muestra la tecnología actual.
+// La lista completa queda plegada en un <details>.
+import { OTHER_TECH, SKILL_GROUPS, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const COLORS: Record<string, string> = {
+  frontend: "#38bdf8", backend: "#fbbf24", data: "#34d399", devops: "#a78bfa", testing: "#fb7185", "ai-assisted": "#f472b6",
+};
+const groups = SKILL_GROUPS.map((g, i) => ({ id: g.id, n: i, title: g.title[lang], items: g.items, color: COLORS[g.id] ?? "#fde68a" }));
+const sequence = groups.flatMap((g) => g.items.map((name) => ({ name, g: g.n })));
+const N = sequence.length;
+const total = new Set(SKILL_GROUPS.flatMap((g) => g.items)).size;
+
+const C = 150;
+const polar = (r: number, deg: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [C + r * Math.cos(a), C + r * Math.sin(a)];
+};
+const arc = (r: number, from: number, to: number) => {
+  const [x1, y1] = polar(r, from);
+  const [x2, y2] = polar(r, to);
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+};
+// Arcos por categoría (con un pequeño hueco) y marcas por tecnología.
+let acc = 0;
+const arcs = groups.map((g) => {
+  const from = (acc / N) * 360;
+  acc += g.items.length;
+  const to = (acc / N) * 360;
+  return { ...g, d: arc(132, from + 1.6, to - 1.6) };
+});
+const ticks = sequence.map((_, k) => {
+  const deg = ((k + 0.5) / N) * 360;
+  const [x1, y1] = polar(116, deg);
+  const [x2, y2] = polar(106, deg);
+  return { x1, y1, x2, y2, color: groups[sequence[k].g].color };
+});
+---
+
+<section id="skills" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="skills-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.skillsKicker}</p>
+  <h2 id="skills-title" class="mb-10 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.skillsTitle}</h2>
+
+  <div
+    data-reel
+    data-sequence={JSON.stringify(sequence)}
+    data-colors={JSON.stringify(groups.map((g) => g.color))}
+    data-titles={JSON.stringify(groups.map((g) => g.title))}
+    class="grid items-center gap-8 md:grid-cols-[300px_1fr] md:gap-12"
+  >
+    <!-- Instrumento -->
+    <svg viewBox="0 0 300 300" class="mx-auto w-full max-w-[18rem] overflow-visible" aria-hidden="true">
+      <defs>
+        <filter id="reel-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#reel-glow)">
+        {arcs.map((a) => (
+          <path data-reel-arc={a.n} d={a.d} fill="none" stroke={a.color} stroke-width="7" stroke-linecap="round" class="cursor-pointer" />
+        ))}
+      </g>
+      <circle cx={C} cy={C} r="122" fill="none" stroke="currentColor" stroke-opacity=".08" class="text-white" />
+      {ticks.map((k) => (
+        <line data-reel-tick x1={k.x1.toFixed(2)} y1={k.y1.toFixed(2)} x2={k.x2.toFixed(2)} y2={k.y2.toFixed(2)} stroke={k.color} stroke-width="2" stroke-linecap="round" opacity=".18" style="transform-box: fill-box; transform-origin: center" />
+      ))}
+      <circle cx={C} cy={C} r="92" fill="#0b0b10" stroke="currentColor" stroke-opacity=".1" class="text-white" />
+      <text data-reel-count x={C} y={C + 10} text-anchor="middle" font-size="40" font-weight="800" fill="#fff" font-family="ui-monospace, monospace">01</text>
+      <text x={C} y={C + 34} text-anchor="middle" font-size="11" letter-spacing="3" fill="#fde68a" font-family="ui-monospace, monospace">/ {String(N).padStart(2, "0")}</text>
+      <circle data-reel-marker cx={C} cy={C - 132} r="7" fill="#fff" />
+    </svg>
+
+    <!-- Rodillo -->
+    <div class="text-center md:text-left" aria-hidden="true">
+      <p class="mb-3 font-mono text-xs tracking-[0.2em] uppercase">
+        <span data-reel-cat style={`color:${groups[0].color}`}>01 · {groups[0].title}</span>
+      </p>
+      <p class="text-3xl font-bold tracking-tight text-white/40 md:text-5xl">{c.reelLead}</p>
+      <p class="relative mt-1 h-[1.2em] overflow-hidden text-4xl font-bold tracking-tight md:text-7xl">
+        <span data-reel-word class="block whitespace-nowrap" style={`color:${groups[0].color}`}>{sequence[0].name}</span>
+      </p>
+      <ul class="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1 font-mono text-[11px] tracking-wider uppercase opacity-60 md:justify-start">
+        {groups.map((g) => (
+          <li class="inline-flex items-center gap-x-1.5"><span class="size-2 rounded-full" style={`background:${g.color}`}></span>{g.title}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Lista completa (plegada) -->
+  <details data-reel-all class="group mt-10 rounded-2xl border border-white/10 bg-white/[0.02] px-5 py-4">
+    <summary class="flex cursor-pointer list-none items-center justify-between font-mono text-xs tracking-widest uppercase opacity-80 hover:opacity-100">
+      {c.reelAll.replace("{n}", String(total))}
+      <span class="transition group-open:rotate-45">＋</span>
+    </summary>
+    <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {groups.map((g) => (
+        <div data-reel-col>
+          <p class="mb-2 font-mono text-[11px] tracking-widest uppercase" style={`color:${g.color}`}>{g.title}</p>
+          <p class="text-sm leading-relaxed opacity-80">{g.items.join(" · ")}</p>
+        </div>
+      ))}
+      <div data-reel-col>
+        <p class="mb-2 font-mono text-[11px] tracking-widest text-neutral-400 uppercase">{c.otherTech}</p>
+        <p class="text-sm leading-relaxed opacity-60">{OTHER_TECH.join(" · ")}</p>
+      </div>
+    </div>
+  </details>
+</section>

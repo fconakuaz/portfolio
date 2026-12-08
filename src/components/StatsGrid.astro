@@ -1,0 +1,50 @@
+---
+// "En cifras": inspirado en las demos "Advanced staggering" y "Text effects" de animejs.com.
+// Cada cifra vive sobre una retícula de 13×13 puntos que pulsa en onda (stagger grid)
+// y el número se revela con scrambleText. La onda nace desde donde pasa el cursor.
+import Icon from "./Icon.astro";
+import { CERTS, JOBS, SKILL_GROUPS, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+
+const GRID = 13;
+const DOTS = Array.from({ length: GRID * GRID });
+const STATS = [
+  { value: "18+", label: c.years, icon: "briefcase", color: "#a3e635" },
+  { value: String(JOBS.length), label: c.statCompanies, icon: "users", color: "#22d3ee" },
+  { value: `${new Set(SKILL_GROUPS.flatMap((g) => g.items)).size}+`, label: c.techs, icon: "code-xml", color: "#fbbf24" },
+  { value: String(CERTS.length), label: c.certsTitle.toLowerCase(), icon: "award", color: "#f472b6" },
+];
+---
+
+<section class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="stats-title">
+  <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.statsKicker}</p>
+      <h2 id="stats-title" class="text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.statsTitle}</h2>
+    </div>
+    <p class="max-w-sm text-sm opacity-60" data-reveal>{c.statsHint}</p>
+  </div>
+
+  <ul data-stats class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+    {STATS.map((s) => (
+      <li data-stat class="group relative aspect-square overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 select-none" style={`--c:${s.color}`}>
+        <!-- Retícula de puntos -->
+        <div data-stat-grid aria-hidden="true" class="absolute inset-0 grid place-items-center p-3" style={`grid-template-columns: repeat(${GRID}, 1fr)`}>
+          {DOTS.map(() => <span data-stat-dot class="size-1.5 rounded-full md:size-2" style={`background:${s.color}`}></span>)}
+        </div>
+        <!-- Velo para que el número se lea sobre los puntos -->
+        <div aria-hidden="true" class="absolute inset-0 bg-[radial-gradient(circle_at_center,color-mix(in_oklab,var(--color-neutral-900)_94%,transparent)_32%,transparent_78%)]"></div>
+        <div class="relative flex h-full flex-col items-center justify-center p-4 text-center">
+          <span class="mb-2 opacity-80" style={`color:${s.color}`}><Icon name={s.icon} size={22} /></span>
+          <span data-stat-value={s.value} class="font-mono text-5xl font-bold tracking-tight text-white tabular-nums md:text-6xl">{s.value}</span>
+          <span data-stat-label class="mt-2 font-mono text-[11px] tracking-[0.18em] uppercase opacity-70 md:text-xs">{s.label}</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>

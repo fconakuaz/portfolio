@@ -4,6 +4,17 @@ import IconEmail from "../icons/IconEmail.astro";
 import IconGithub from "../icons/IconGithub.astro";
 import IconLinkedin from "../icons/IconLinkedin.astro";
 import HeroOrb from "./HeroOrb.astro";
+import StatsGrid from "./StatsGrid.astro";
+import AboutDemos from "./AboutDemos.astro";
+import CloudPipeline from "./CloudPipeline.astro";
+import AgentLoop from "./AgentLoop.astro";
+import EducationLayout from "./EducationLayout.astro";
+import SkillsReel from "./SkillsReel.astro";
+import ContactSignal from "./ContactSignal.astro";
+import TestimonialQuote from "./TestimonialQuote.astro";
+import AdrWindow from "./AdrWindow.astro";
+import CareerTimeline from "./CareerTimeline.astro";
+import LeadershipBoard from "./LeadershipBoard.astro";
 import ProjectOrbit from "./ProjectOrbit.astro";
 import Icon from "./Icon.astro";
 import SiteHeader from "./SiteHeader.astro";
@@ -11,8 +22,7 @@ import SiteFooter from "./SiteFooter.astro";
 import { profileGraph } from "../lib/seo";
 import { getPosts } from "../lib/blog";
 import {
-  SITE, JOBS, SKILL_GROUPS, CLOUD, AI_GROUPS, PROJECTS, LEADERSHIP, ADR,
-  COMMUNICATION, EDUCATION, CERTS, OTHER_TECH, RECOMMENDATIONS, t, type Lang,
+  SITE, COMMUNICATION, t, type Lang,
 } from "../i18n/data";
 
 interface Props {
@@ -23,40 +33,9 @@ const c = t[lang];
 const [user, domain] = SITE.email.split("@");
 const showBlog = (await getPosts(lang)).length > 0;
 
-const fmt = (ym: string) => {
-  const [y, m] = ym.split("-").map(Number);
-  return `${c.months[m - 1]} ${y}`;
-};
-const duration = (start: string, end: string | null) => {
-  const [y0, m0] = start.split("-").map(Number);
-  const now = new Date();
-  const [y1, m1] = end ? end.split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];
-  const total = (y1 - y0) * 12 + (m1 - m0) + 1;
-  const y = Math.floor(total / 12), m = total % 12;
-  const Y = lang === "es" ? (y === 1 ? "año" : "años") : y === 1 ? "yr" : "yrs";
-  const M = lang === "es" ? (m === 1 ? "mes" : "meses") : m === 1 ? "mo" : "mos";
-  return [y && `${y} ${Y}`, m && `${m} ${M}`].filter(Boolean).join(" ");
-};
-const initials = (n: string) =>
-  n.split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚ]/.test(w)).map((w) => w[0]).join("").slice(0, 2);
 
-const AWS_COLORS: Record<string, string> = {
-  compute: "#fb923c", integration: "#f472b6", data: "#60a5fa", ai: "#34d399", security: "#f87171", ops: "#a78bfa",
-};
-// Lista única de tecnologías (para el contador).
-const TECHS = [...new Set(SKILL_GROUPS.flatMap((g) => g.items))];
-const HIGHLIGHTS = [
-  { icon: "briefcase", n: 18, suffix: "+", label: c.years },
-  { icon: "users", n: JOBS.length, suffix: "", label: c.statCompanies },
-  { icon: "code-xml", n: TECHS.length, suffix: "+", label: c.techs },
-  { icon: "award", n: CERTS.length, suffix: "", label: c.certsTitle.toLowerCase() },
-];
 
-const pill = "inline-flex items-center gap-x-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm transition hover:bg-white/10 md:text-base";
-const section = "mx-auto w-full max-w-5xl px-4 pb-28";
-const card = "spot rounded-2xl border border-white/10 bg-white/[0.03] p-6";
-const chip = "rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm";
-const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border border-amber-200/20 bg-gradient-to-br from-amber-200/15 to-sky-300/5 text-amber-200";
+const section = "mx-auto w-full max-w-280 px-4 pb-28";
 ---
 
 <Layout lang={lang} jsonLd={profileGraph(lang)}>
@@ -85,238 +64,47 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
       <HeroOrb />
     </section>
 
-    <!-- Logros + declaración (sin escena fijada: nada de espacio vacío) -->
-    <section class="mx-auto w-full max-w-280 px-4 pb-24" aria-label={c.highlightsLabel}>
-      <ul data-highlights class="relative grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] lg:grid-cols-4">
-        <span data-beam aria-hidden="true" class="pointer-events-none absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r from-transparent via-amber-200 to-transparent opacity-0"></span>
-        {HIGHLIGHTS.map((h, i) => (
-          <li data-hl class={`spot relative flex flex-col gap-y-1 p-6 md:p-8 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
-            <span data-hl-icon class="inline-block self-start text-amber-200/80"><Icon name={h.icon} size={22} /></span>
-            <span data-hl-num class="mt-2 inline-block origin-left text-4xl font-bold tracking-tight text-white md:text-5xl"><span data-count={h.n}>{h.n}</span>{h.suffix}</span>
-            <span class="text-sm opacity-70">{h.label}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <!-- En cifras: retículas de puntos con stagger y números con scrambleText (estilo animejs.com).
+ -->
+    <StatsGrid lang={lang} />
 
     <!-- About: una línea + tres pilares -->
     <section id="about" class={section}>
-      <p class="mb-3 text-sm tracking-widest text-amber-200 uppercase" data-reveal>{c.aboutTitle}</p>
-      <h2 data-lead class="mb-12 max-w-4xl text-3xl leading-tight font-semibold text-balance text-white md:text-5xl">{c.aboutLead}</h2>
-      <ul class="grid gap-4 md:grid-cols-3" data-stagger="up">
-        {c.pillars.map((p) => (
-          <li class={`${card} flex flex-col gap-y-3`}>
-            <span class={iconBox}><Icon name={p.icon} /></span>
-            <h3 class="text-lg text-white">{p.title}</h3>
-            <p class="text-sm leading-relaxed opacity-80 text-pretty">{p.text}</p>
-          </li>
-        ))}
-      </ul>
+      <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.aboutTitle}</p>
+      <h2 data-lead class="mb-12 max-w-4xl text-3xl leading-tight font-bold tracking-tight text-balance text-white md:text-5xl">{c.aboutLead}</h2>
+      <AboutDemos lang={lang} />
     </section>
 
-    <!-- Skills: ficha técnica con pestañas por categoría -->
-    <section id="skills" class={section}>
-      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 class="text-3xl font-semibold text-white" data-title>{c.skillsTitle}</h2>
-          <p class="mt-2 text-lg opacity-80" data-reveal>{c.skillsText}</p>
-        </div>
-      </div>
-
-      <div class="grid gap-6 lg:grid-cols-[320px_1fr]" data-skills>
-        <div role="tablist" aria-label={c.skillsTitle} aria-orientation="vertical" class="relative hidden flex-col gap-1 self-start lg:flex" data-tabs hidden>
-          <!-- Indicador que se desliza bajo la pestaña activa, con barra de progreso del avance automático -->
-          <span data-tab-indicator aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
-            <span class="absolute inset-y-2 left-0 w-0.5 rounded-full bg-amber-200"></span>
-            <span data-tab-progress class="absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-gradient-to-r from-amber-200/70 to-sky-300/70"></span>
-          </span>
-          {SKILL_GROUPS.map((g, i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`tab-${g.id}`}
-              aria-controls={`panel-${g.id}`}
-              aria-selected={i === 0 ? "true" : "false"}
-              tabindex={i === 0 ? 0 : -1}
-              data-tab={g.id}
-              class="group relative z-10 flex items-center gap-x-3 rounded-xl px-4 py-3 text-left whitespace-nowrap transition hover:bg-white/[0.03]"
-            >
-              <span class="w-6 font-mono text-xs opacity-50">{String(i + 1).padStart(2, "0")}</span>
-              <span data-tab-icon class="text-white/60 transition group-aria-selected:text-amber-200"><Icon name={g.icon} size={18} /></span>
-              <span class="flex-1 text-white/70 transition group-hover:text-white group-aria-selected:text-white">{g.title[lang]}</span>
-              <span class="rounded-full bg-white/5 px-2 py-0.5 text-xs tabular-nums opacity-70"><span data-count={g.items.length}>{g.items.length}</span></span>
-            </button>
-          ))}
-        </div>
-
-        <div class="grid content-start gap-6 lg:min-h-[31rem]">
-          {SKILL_GROUPS.map((g, i) => (
-            <div
-              role="tabpanel"
-              id={`panel-${g.id}`}
-              aria-labelledby={`tab-${g.id}`}
-              data-panel={g.id}
-              class={`${card} overflow-hidden lg:p-8`}
-              data-reveal={i === 0 ? "" : undefined}
-            >
-              <span data-panel-glow aria-hidden="true" class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-amber-200/10 blur-3xl"></span>
-              <div class="relative mb-6 flex items-center gap-x-4">
-                <span data-panel-icon class={iconBox}><Icon name={g.icon} /></span>
-                <div class="overflow-hidden">
-                  <h3 data-panel-title class="text-xl text-white">{g.title[lang]}</h3>
-                  {g.blurb && <p data-panel-blurb class="text-sm opacity-70">{g.blurb[lang]}</p>}
-                </div>
-                <span class="ms-auto hidden font-mono text-5xl font-bold text-white/5 sm:block" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-              </div>
-              <ul class="relative grid grid-cols-2 gap-x-4 text-sm sm:gap-x-10 sm:text-base">
-                {g.items.map((n) => (
-                  <li data-skill-item class="group relative flex min-w-0 items-center gap-x-2.5 py-2.5 sm:gap-x-3 sm:py-3">
-                    <span data-skill-dot class="size-1.5 shrink-0 rounded-full bg-amber-200/80 transition group-hover:scale-150 group-hover:bg-amber-200"></span>
-                    <span class="transition group-hover:translate-x-1 group-hover:text-white">{n}</span>
-                    <span data-skill-line aria-hidden="true" class="absolute inset-x-0 bottom-0 h-px origin-left bg-white/5"></span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-      <p class="mt-8 text-sm text-pretty opacity-70" data-reveal>
-        <span class="text-amber-200/90">{c.otherTech}:</span> {OTHER_TECH.join(" · ")}
-      </p>
-    </section>
-
-    <!-- Cloud -->
-    <section id="cloud" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.cloudTitle}</h2>
-      <p class="mb-8 max-w-prose text-lg opacity-80" data-reveal>{c.cloudText}</p>
-      <div class="grid gap-4 lg:grid-cols-[280px_1fr]">
-        <div class={card} data-reveal>
-          <div class="mb-4 flex items-center gap-x-3"><span class={iconBox}><Icon name="cloud" /></span><h3 class="text-lg text-white">{c.platformsTitle}</h3></div>
-          <ul class="space-y-2" data-stagger="left">{CLOUD.platforms.map((n) => <li class="flex items-center gap-x-2"><span class="size-1.5 rounded-full bg-amber-200"></span>{n}</li>)}</ul>
-        </div>
-        <div class={card} data-reveal>
-          <div class="mb-4 flex items-center gap-x-3"><span class={iconBox}><Icon name="server" /></span><h3 class="text-lg text-white">{c.awsTitle}</h3></div>
-          <ul data-stagger="center" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-            {CLOUD.aws.map((s) => (
-              <li class="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-3 transition hover:-translate-y-0.5 hover:border-white/25">
-                <span class="mb-2 block h-1 w-8 rounded-full" style={`background:${AWS_COLORS[s.g]}`}></span>
-                <span class="text-sm text-white">{s.n}</span>
-                <span class="pointer-events-none absolute -right-6 -bottom-6 size-16 rounded-full opacity-0 blur-xl transition group-hover:opacity-60" style={`background:${AWS_COLORS[s.g]}`}></span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Experience -->
-    <section id="experience" class={section}>
-      <h2 class="mb-10 text-3xl font-semibold text-white" data-title>{c.experienceTitle}</h2>
-      <ol class="relative ms-3 ps-8">
-        <span data-tline aria-hidden="true" class="absolute inset-y-0 start-0 w-px bg-linear-to-b from-amber-200/70 via-sky-300/30 to-white/5"></span>
-        {JOBS.map((j, i) => {
-          const role = typeof j.role === "object" ? j.role[lang] : c.roles[j.role];
-          return (
-            <li class="relative mb-8" data-reveal={i % 2 ? "right" : "left"}>
-              <span class={`absolute top-6 -start-[2.35rem] size-3 rounded-full ring-4 ring-neutral-950 ${i === 0 ? "bg-emerald-400" : "bg-amber-200"}`}>
-                {i === 0 && <span class="absolute inset-0 animate-ping rounded-full bg-emerald-400/60"></span>}
-              </span>
-              <div class={`${card} flex flex-wrap items-start gap-4`}>
-                <span class="grid size-12 shrink-0 place-items-center rounded-xl border border-white/10 bg-gradient-to-br from-amber-200/25 to-sky-300/10 font-semibold text-amber-100">{initials(j.company)}</span>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <h3 class="text-xl text-white">{j.company}</h3>
-                    <span class="rounded-full bg-white/5 px-2.5 py-0.5 text-xs opacity-80">{duration(j.start, j.end)}</span>
-                  </div>
-                  <p class="text-amber-200/80">{role}</p>
-                  <p class="mt-1 text-sm text-sky-200/80"><time>{fmt(j.start)} – {j.end ? fmt(j.end) : c.present}</time>{j.place && <span class="opacity-70"> · {j.place}</span>}</p>
-                  {j.stack && <ul class="mt-3 flex flex-wrap gap-2">{j.stack.split(", ").map((s) => <li class={`${chip} text-xs`}>{s}</li>)}</ul>}
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+    <!-- Experiencia: editor de trayectoria (estilo editor de animejs.com) -->
+    <CareerTimeline lang={lang} />
 
     <!-- Escena: órbita de proyectos ligada al scroll (estilo animejs.com) -->
     <ProjectOrbit lang={lang} />
 
 
-    <!-- AI -->
-    <section id="ai" class={section}>
-      <div class="mb-8 flex items-center gap-x-4">
-        <span class={iconBox} data-reveal="pop"><Icon name="brain-circuit" /></span>
-        <div>
-          <h2 class="text-3xl font-semibold text-white" data-title>{c.aiTitle}</h2>
-          <p class="opacity-80">{c.aiText}</p>
-        </div>
-      </div>
-      <ol class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {AI_GROUPS.map((g, i) => (
-          <li class={`${card} relative overflow-hidden`} data-reveal="flip" data-tilt>
-            <span aria-hidden="true" data-num class="absolute -top-3 right-3 text-7xl font-bold text-white/5">{String(i + 1).padStart(2, "0")}</span>
-            <div class="mb-4 flex items-center gap-x-3"><span class={iconBox}><Icon name={g.icon} /></span><h3 class="text-lg text-white">{g.title[lang]}</h3></div>
-            <ul data-chips class="flex flex-wrap gap-2">{g.items.map((n) => <li class={chip}>{n}</li>)}</ul>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <!-- Habilidades: rodillo de una palabra + lista plegada.
+         Alternativas: <SkillsList lang={lang} /> (tipografía grande) y <SkillsKeyboard lang={lang} /> (teclado). -->
+    <SkillsReel lang={lang} />
 
-    <!-- Leadership -->
-    <section id="leadership" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.leadershipTitle}</h2>
-      <p class="mb-8 max-w-prose text-lg text-pretty opacity-90" data-reveal>{c.leadershipText}</p>
-      <ul data-stagger="grid" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-        {LEADERSHIP.map((x) => (
-          <li class="spot flex items-center gap-x-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
-            <span class="text-amber-200"><Icon name={x.icon} /></span><span class="text-sm md:text-base">{x.t[lang]}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <!-- Nube y DevOps: pipeline de despliegue animado -->
+    <CloudPipeline lang={lang} />
 
-    <!-- Recomendaciones -->
-    <section id="testimonials" class={section}>
-      <h2 class="mb-8 text-3xl font-semibold text-white" data-title>{c.testimonialTitle}</h2>
-      {RECOMMENDATIONS.map((r) => (
-        <figure class={`${card} relative overflow-hidden md:p-10`} data-reveal="pop">
-          <span aria-hidden="true" class="absolute -top-4 -left-2 text-amber-200/10"><Icon name="quote" size={140} /></span>
-          <blockquote lang={r.lang} class="relative text-lg leading-relaxed text-pretty text-white/90 md:text-xl">“{r.text}”</blockquote>
-          <figcaption class="relative mt-6 flex items-center gap-x-4">
-            <span class="grid size-11 place-items-center rounded-full bg-gradient-to-br from-amber-200 to-sky-300 font-semibold text-neutral-900">{initials(r.name)}</span>
-            <span>
-              <span class="block text-white">{r.name}</span>
-              <span class="block text-sm opacity-70">{r.title} · {r.company}</span>
-            </span>
-            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" class="ms-auto hidden items-center gap-x-1.5 text-xs text-sky-200 hover:underline sm:inline-flex">
-              <IconLinkedin class="size-4" />{c.testimonialSource}
-            </a>
-          </figcaption>
-        </figure>
-      ))}
-    </section>
+    <!-- IA y agentes: agent loop circular -->
+    <AgentLoop lang={lang} />
+
+    <!-- Ingeniería y liderazgo: tablero split-flap (estilo "Text effects" de animejs.com) -->
+    <LeadershipBoard lang={lang} />
+
 
     <!-- ADR -->
-    <section id="decisions" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.decisionsTitle}</h2>
-      <p class="mb-8 max-w-prose opacity-80" data-reveal>{c.decisionsText}</p>
-      <div class={`${card} font-mono`} data-reveal>
-        <div class="mb-4 flex items-center gap-x-2 border-b border-white/10 pb-3 text-sm">
-          <Icon name="file-text" size={18} class="text-amber-200" /><span class="text-white">{ADR.title}</span>
-        </div>
-        <dl class="grid gap-4 text-sm md:grid-cols-2" data-stagger="up">
-          {ADR.rows.map(([k, v]) => <div><dt class="mb-1 text-xs tracking-wider text-amber-200/90 uppercase">## {k}</dt><dd class="font-sans text-pretty">{v}</dd></div>)}
-        </dl>
-      </div>
-    </section>
+    <AdrWindow lang={lang} />
 
     <!-- Communication: chat -->
     <section id="communication" class={section}>
-      <h2 class="mb-3 text-3xl font-semibold text-white" data-title>{c.commTitle}</h2>
+      <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>English · B2</p>
+      <h2 class="mb-3 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.commTitle}</h2>
       <p class="mb-8 opacity-80" data-reveal>{c.commText}</p>
-      <ul class="mx-auto max-w-3xl space-y-5">
+      <ul class="space-y-5">
         {COMMUNICATION.map((x, i) => (
           <li class={`flex items-end gap-x-3 ${i % 2 ? "flex-row-reverse" : ""}`} data-chat={i % 2 ? "right" : "left"}>
             <span class="grid size-9 shrink-0 place-items-center rounded-full bg-amber-200 text-sm font-semibold text-neutral-900">FA</span>
@@ -332,50 +120,14 @@ const iconBox = "grid size-11 shrink-0 place-items-center rounded-xl border bord
       </ul>
     </section>
 
-    <!-- Education -->
-    <section id="education" class={section}>
-      <h2 class="mb-8 text-3xl font-semibold text-white" data-title>{c.educationTitle}</h2>
-      <div class="mb-6 grid gap-4 md:grid-cols-2">
-        {EDUCATION.map((e) => (
-          <div class={`${card} flex gap-x-4`} data-reveal="flip" data-tilt>
-            <span class={iconBox}><Icon name="graduation-cap" /></span>
-            <div><h3 class="text-white">{e[lang]}</h3><p class="mt-1 text-sm opacity-75">{e.school}</p></div>
-          </div>
-        ))}
-      </div>
-      <h3 class="mb-4 text-lg text-white" data-reveal>{c.certsTitle}</h3>
-      <ul data-stagger="pop" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {CERTS.map((x) => (
-          <li class="spot flex flex-col rounded-xl border border-white/10 bg-white/[0.03] p-4">
-            <div class="mb-2 flex items-center justify-between gap-x-2 text-xs">
-              <span class="inline-flex items-center gap-x-1.5 text-amber-200"><Icon name="badge-check" size={15} />{x.issuer}</span>
-              <time class="opacity-60">{fmt(x.date)}</time>
-            </div>
-            <p class="flex-1 text-sm text-white text-pretty">{x.name}</p>
-            {x.url && (
-              <a href={x.url} target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-x-1 self-start text-xs text-sky-200 hover:underline">
-                {c.verify}<Icon name="external-link" size={13} /><span class="sr-only">: {x.name}</span>
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <!-- Educación y certificaciones: estilo "Auto layout" -->
+    <EducationLayout lang={lang} />
 
-    <!-- Contact -->
-    <section id="contact" class={section}>
-      <div class="relative overflow-hidden rounded-3xl p-px" data-reveal="pop">
-        <div data-glow aria-hidden="true" class="absolute -inset-[50%] bg-[conic-gradient(from_0deg,transparent_0deg,#fde68a_60deg,transparent_120deg,transparent_180deg,#7dd3fc_240deg,transparent_300deg)] opacity-60"></div>
-        <div class="relative rounded-[calc(1.5rem-1px)] bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-8 text-center md:p-14">
-        <h2 class="mb-3 text-3xl font-semibold text-white md:text-4xl">{c.contactTitle}</h2>
-        <p class="mx-auto mb-8 max-w-xl text-lg opacity-90">{c.contactText}</p>
-        <ul class="flex flex-wrap justify-center gap-3">
-          <li><a data-magnetic class={`${pill} bg-amber-200! text-neutral-900! hover:bg-amber-100!`} data-email data-user={user} data-domain={domain} href="#contact"><IconEmail class="size-5" /><span>{user} [at] {domain}</span></a></li>
-          <li><a class={pill} href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-5" /> LinkedIn</a></li>
-        </ul>
-        </div>
-      </div>
-    </section>
+    <!-- Recomendaciones -->
+    <TestimonialQuote lang={lang} />
+
+    <!-- Contacto: estilo cierre de animejs.com -->
+    <ContactSignal lang={lang} />
   </main>
 
   <SiteFooter lang={lang} showBlog={showBlog} />

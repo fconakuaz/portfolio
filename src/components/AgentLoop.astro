@@ -1,0 +1,156 @@
+---
+// IA y sistemas con agentes como un "agent loop" circular (estilo "Runs like clockwork" de animejs.com):
+// un agente recorre las 6 etapas; cada estación se ilumina y el panel muestra lo que incluye.
+// Sin JS se muestran todas las etapas como lista.
+import Icon from "./Icon.astro";
+import { AI_GROUPS, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+
+const C = 200, R = 150;
+const MONO = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const COLORS = ["#a3e635", "#22d3ee", "#f87171", "#fbbf24", "#a78bfa", "#f472b6"];
+const stations = AI_GROUPS.map((g, i) => {
+  const deg = (360 / AI_GROUPS.length) * i - 90;
+  const a = (deg * Math.PI) / 180;
+  return { g, i, deg, x: C + R * Math.cos(a), y: C + R * Math.sin(a), lx: C + (R + 34) * Math.cos(a), ly: C + (R + 34) * Math.sin(a), color: COLORS[i] };
+});
+---
+
+<section id="ai" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="ai-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.agentKicker}</p>
+  <h2 id="ai-title" class="mb-3 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.aiTitle}</h2>
+  <p class="mb-10 max-w-prose text-lg opacity-80" data-reveal>{c.aiText}</p>
+
+  <div data-agent class="grid items-center gap-8 lg:grid-cols-[1fr_1fr]">
+    <!-- Ciclo -->
+    <div class="mx-auto w-full max-w-[26rem]">
+      <svg viewBox="0 0 400 400" class="h-full w-full overflow-visible">
+        <circle cx={C} cy={C} r={R} fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="2" class="text-white" />
+        <circle data-agent-trail cx={C} cy={C} r={R} fill="none" stroke="#fbbf24" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round" transform={`rotate(-90 ${C} ${C})`} pathLength="1" stroke-dasharray="0 1" />
+        <circle cx={C} cy={C} r="78" fill="#0b0b10" stroke="currentColor" stroke-opacity=".12" class="text-white" />
+        <text x={C} y={C - 10} text-anchor="middle" font-size="11" letter-spacing="3" fill="#fde68a" font-family="ui-monospace, monospace">AGENT LOOP</text>
+        <text data-agent-step x={C} y={C + 22} text-anchor="middle" font-size="30" font-weight="800" fill="#fff">01</text>
+        {stations.map((s) => (
+          <g data-station={s.i} class="cursor-pointer" role="button" tabindex="-1">
+            <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r="22" fill="#0b0b10" stroke={s.color} stroke-width="2" data-station-ring style={`transform-origin:${s.x.toFixed(1)}px ${s.y.toFixed(1)}px`} />
+            <text x={s.x.toFixed(1)} y={(s.y + 5).toFixed(1)} text-anchor="middle" font-size="13" font-weight="700" fill={s.color} font-family="ui-monospace, monospace">{String(s.i + 1).padStart(2, "0")}</text>
+          </g>
+        ))}
+        <circle data-agent-dot cx={C} cy={C - R} r="8" fill="#fbbf24" />
+      </svg>
+    </div>
+
+    <!-- Paneles por etapa -->
+    <div>
+      <div role="tablist" aria-label={c.aiTitle} class="mb-5 hidden flex-wrap gap-2" data-agent-tabs>
+        {stations.map((s) => (
+          <button type="button" role="tab" data-agent-tab={s.i} aria-selected={s.i === 0 ? "true" : "false"} class="rounded-full border border-white/10 px-3 py-1 font-mono text-xs transition hover:bg-white/10 aria-selected:text-neutral-900" style={`--sc:${s.color}`}>
+            {String(s.i + 1).padStart(2, "0")}
+          </button>
+        ))}
+      </div>
+      <div data-agent-panels class="relative">
+        {stations.map((s) => (
+          <article data-agent-panel={s.i} class="agent-panel mb-8" data-active={s.i === 0 ? "" : undefined}>
+            <p class="mb-3 flex items-center gap-x-3">
+              <span class="grid size-11 place-items-center rounded-xl border border-white/10" style={`color:${s.color}; background:${s.color}1a`}><Icon name={s.g.icon} /></span>
+              <span class="font-mono text-xs tracking-widest uppercase" style={`color:${s.color}`}>{String(s.i + 1).padStart(2, "0")} / {String(stations.length).padStart(2, "0")}</span>
+            </p>
+            <h3 class="mb-4 text-2xl font-semibold text-white md:text-3xl">{s.g.title[lang]}</h3>
+            <ul class="flex flex-wrap gap-2">
+              {s.g.items.map((it) => <li data-agent-chip class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm">{it}</li>)}
+            </ul>
+            <svg data-agent-scene={s.i} viewBox="0 0 400 160" class="mt-5 w-full rounded-xl border border-white/10 bg-neutral-950" aria-hidden="true">
+              {s.i === 0 && (<>
+              <g>
+                {["Bedrock", "AI SDKs", "Strands", "LangGraph"].map((l, k) => (
+                  <g data-block={k}>
+                    <rect x="130" y={124 - k * 30} width="140" height="26" rx="6" fill={["#fbbf24", "#38bdf8", "#a78bfa", "#a3e635"][k]} fill-opacity=".9" />
+                    <text x="200" y={142 - k * 30} text-anchor="middle" font-size="11" font-weight="700" fill="#0b0b10" font-family={MONO}>{l}</text>
+                  </g>
+                ))}
+              </g>
+              </>)}
+              {s.i === 1 && (<>
+              <g>
+                {[[80, 40, "search"], [80, 120, "db"], [320, 40, "api"], [320, 120, "code"]].map(([x, y, l]) => (
+                  <g>
+                    <line data-call x1="200" y1="80" x2={x} y2={y} stroke="#38bdf8" stroke-opacity=".4" stroke-width="1.5" />
+                    <rect x={Number(x) - 30} y={Number(y) - 13} width="60" height="26" rx="6" fill="#0b0b10" stroke="#38bdf8" stroke-width="1.2" />
+                    <text x={x} y={Number(y) + 4} text-anchor="middle" font-size="10" fill="#38bdf8" font-family={MONO}>{l}</text>
+                    <circle data-msg data-tx={x} data-ty={y} cx="200" cy="80" r="4" fill="#fde68a" opacity="0" />
+                  </g>
+                ))}
+                <circle cx="200" cy="80" r="22" fill="#22d3ee" />
+                <text x="200" y="84" text-anchor="middle" font-size="10" font-weight="700" fill="#0b0b10" font-family={MONO}>agent</text>
+                <rect x="160" y="128" width="80" height="10" rx="5" fill="#fff" fill-opacity=".1" />
+                <rect data-memory x="160" y="128" width="80" height="10" rx="5" fill="#22d3ee" style="transform-box: fill-box; transform-origin: left" />
+                <text x="200" y="152" text-anchor="middle" font-size="9" fill="#fff" fill-opacity=".5" font-family={MONO}>memory</text>
+              </g>
+              </>)}
+              {s.i === 2 && (<>
+              <g>
+                <rect data-sandbox x="110" y="22" width="180" height="104" rx="10" fill="none" stroke="#f87171" stroke-width="1.5" stroke-dasharray="5 5" />
+                <text x="118" y="16" font-size="9" fill="#f87171" font-family={MONO}>sandbox · read-only</text>
+                <circle data-bot cx="200" cy="74" r="8" fill="#f87171" />
+                <text data-shield x="300" y="80" font-size="18" opacity="0" font-family={MONO}>🛡</text>
+                <rect x="110" y="138" width="180" height="8" rx="4" fill="#fff" fill-opacity=".1" />
+                <rect data-budget x="110" y="138" width="180" height="8" rx="4" fill="#f87171" style="transform-box: fill-box; transform-origin: left" />
+                <text x="300" y="146" font-size="9" fill="#fff" fill-opacity=".5" font-family={MONO}>budget</text>
+              </g>
+              </>)}
+              {s.i === 3 && (<>
+              <g>
+                {Array.from({ length: 24 }, (_, k) => (
+                  <rect data-case x={60 + (k % 8) * 22} y={30 + Math.floor(k / 8) * 22} width="16" height="16" rx="4" fill="#fff" fill-opacity=".12" />
+                ))}
+                <text x="60" y="20" font-size="9" fill="#fff" fill-opacity=".5" font-family={MONO}>golden set</text>
+                {[["precision", 0.92, 36], ["recall", 0.84, 70]].map(([l, v, y]) => (
+                  <g>
+                    <text x="250" y={Number(y)} font-size="9" fill="#fff" fill-opacity=".6" font-family={MONO}>{l}</text>
+                    <rect x="250" y={Number(y) + 6} width="100" height="8" rx="4" fill="#fff" fill-opacity=".1" />
+                    <rect data-metric data-v={v} x="250" y={Number(y) + 6} width="100" height="8" rx="4" fill="#fbbf24" style="transform-box: fill-box; transform-origin: left" />
+                  </g>
+                ))}
+                <text data-score x="250" y="120" font-size="22" font-weight="800" fill="#fbbf24" font-family={MONO}>0.00</text>
+              </g>
+              </>)}
+              {s.i === 4 && (<>
+              <g>
+                <line x1="40" y1="120" x2="360" y2="120" stroke="#fff" stroke-opacity=".15" />
+                <line x1="40" y1="56" x2="360" y2="56" stroke="#f87171" stroke-opacity=".5" stroke-dasharray="4 4" />
+                <text x="362" y="52" text-anchor="end" font-size="9" fill="#f87171" font-family={MONO}>threshold</text>
+                <path data-chart d="M40 104 L80 98 L120 102 L160 92 L200 96 L230 40 L260 90 L300 86 L340 94 L360 90" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" />
+                <g data-alert opacity="0">
+                  <rect x="200" y="12" width="70" height="22" rx="6" fill="#f87171" />
+                  <text x="235" y="27" text-anchor="middle" font-size="10" font-weight="700" fill="#0b0b10" font-family={MONO}>ALERT</text>
+                </g>
+                {["INFO agent.step=plan", "INFO tool.call=search", "WARN latency=1.8s"].map((l, k) => (
+                  <text data-log x="40" y={136 + k * 9} font-size="8" fill="#fff" fill-opacity=".45" font-family={MONO}>{l}</text>
+                ))}
+              </g>
+              </>)}
+              {s.i === 5 && (<>
+              <g>
+                <text x="40" y="24" font-size="10" fill="#fff" fill-opacity=".6" font-family={MONO}>$ terraform apply</text>
+                {[["aws_iam_role", 40], ["aws_lambda", 150], ["aws_sqs_queue", 260], ["aws_dynamodb", 40], ["aws_api_gw", 150], ["aws_bedrock", 260]].map(([l, x], k) => (
+                  <g data-res={k}>
+                    <rect x={x} y={k < 3 ? 40 : 84} width="100" height="32" rx="6" fill="#0b0b10" stroke="#f472b6" stroke-width="1.2" />
+                    <text x={Number(x) + 10} y={(k < 3 ? 40 : 84) + 20} font-size="10" fill="#f472b6" font-family={MONO}>+ {l}</text>
+                  </g>
+                ))}
+                <text data-applied x="40" y="140" font-size="11" font-weight="700" fill="#34d399" opacity="0" font-family={MONO}>Apply complete! Resources: 6 added ✓</text>
+              </g>
+              </>)}
+            </svg>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

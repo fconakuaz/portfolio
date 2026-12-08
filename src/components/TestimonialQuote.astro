@@ -1,0 +1,59 @@
+---
+// Recomendación como efecto de texto (estilo "Text effects" de animejs.com):
+// cita grande cuyas palabras se encienden en secuencia, frases clave resaltadas,
+// comilla que se dibuja y línea de acento que crece.
+import IconLinkedin from "../icons/IconLinkedin.astro";
+import { RECOMMENDATIONS, SITE, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const r = RECOMMENDATIONS[0];
+const initials = r.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2);
+
+// Divide la cita en tramos normales y resaltados (frases clave).
+const parts: { text: string; hi: boolean }[] = [];
+let rest = r.text;
+while (rest.length) {
+  const hits = (r.highlights ?? []).map((h) => ({ h, i: rest.indexOf(h) })).filter((x) => x.i >= 0).sort((a, b) => a.i - b.i);
+  if (!hits.length) { parts.push({ text: rest, hi: false }); break; }
+  const { h, i } = hits[0];
+  if (i > 0) parts.push({ text: rest.slice(0, i), hi: false });
+  parts.push({ text: h, hi: true });
+  rest = rest.slice(i + h.length);
+}
+---
+
+<section id="testimonials" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="testimonials-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.testimonialSource}</p>
+  <h2 id="testimonials-title" class="mb-10 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.testimonialTitle}</h2>
+
+  <figure data-quote class="relative grid gap-6 md:grid-cols-[64px_1fr]">
+    <!-- Comilla que se dibuja + línea de acento -->
+    <div class="relative hidden md:block" aria-hidden="true">
+      <svg viewBox="0 0 80 64" class="w-14 text-amber-200">
+        <path data-quote-mark d="M8 56 C8 36 14 18 34 8 M14 34 C24 32 32 38 32 46 C32 54 26 58 20 58 C12 58 8 52 8 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        <path data-quote-mark d="M46 56 C46 36 52 18 72 8 M52 34 C62 32 70 38 70 46 C70 54 64 58 58 58 C50 58 46 52 46 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+      </svg>
+      <span data-quote-line class="absolute top-16 bottom-0 left-6 w-px origin-top bg-gradient-to-b from-amber-200/70 to-transparent"></span>
+    </div>
+
+    <div>
+      <blockquote lang={r.lang} data-quote-text class="max-w-3xl text-lg leading-relaxed font-normal text-pretty text-white/90 md:text-xl">
+        {parts.map((p) => (p.hi ? <mark data-quote-hi class="bg-transparent font-medium text-amber-200">{p.text}</mark> : p.text))}
+      </blockquote>
+      <figcaption class="mt-6 flex flex-wrap items-center gap-4">
+        <span class="grid size-12 place-items-center rounded-full bg-gradient-to-br from-amber-200 to-sky-300 font-semibold text-neutral-900">{initials}</span>
+        <span>
+          <span class="block text-white">{r.name}</span>
+          <span class="block font-mono text-xs tracking-wider uppercase opacity-60">{r.title} · {r.company}</span>
+        </span>
+        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" class="ms-auto inline-flex items-center gap-x-2 rounded-md border border-white/15 px-4 py-2.5 font-mono text-xs tracking-widest uppercase transition hover:bg-white/10">
+          <IconLinkedin class="size-4" /> LinkedIn
+        </a>
+      </figcaption>
+    </div>
+  </figure>
+</section>

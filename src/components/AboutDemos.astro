@@ -1,0 +1,108 @@
+---
+// "Sobre mí" al estilo de la sección "SVG toolset" de animejs.com:
+// cada pilar tiene una mini demo SVG animada (línea que se dibuja + ruta de movimiento,
+// formación de puntos y morph de formas). Las animaciones viven en src/scripts/animations.ts.
+import { t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const [stack, lead, ai] = c.pillars;
+
+// Formación del equipo: posiciones dispersas → formación en flecha.
+const TEAM = [
+  { from: [52, 48], to: [150, 110] },
+  { from: [238, 40], to: [120, 80] },
+  { from: [70, 176], to: [120, 140] },
+  { from: [250, 170], to: [90, 50] },
+  { from: [160, 196], to: [90, 170] },
+  { from: [30, 112], to: [60, 110] },
+  { from: [214, 108], to: [90, 110] },
+  { from: [118, 30], to: [180, 110] },
+  { from: [270, 92], to: [210, 110] },
+];
+const panel = "relative mb-5 aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-neutral-950";
+const api = "absolute top-3 left-3 rounded-md bg-white/5 px-2 py-1 font-mono text-[10px] tracking-wider text-amber-200/90";
+---
+
+<ul class="grid gap-4 md:grid-cols-3" data-stagger="up">
+  <!-- 1 · Full stack: capas que se dibujan y un dato que viaja de la UI a la base de datos -->
+  <li class="spot rounded-2xl border border-white/10 bg-white/[0.03] p-5" data-demo="stack">
+    <div class={panel} aria-hidden="true">
+      <span class={api}>createDrawable · motionPath</span>
+      <svg viewBox="0 0 300 225" class="absolute inset-0 h-full w-full">
+        {[
+          { y: 52, label: "UI · React / Next.js", color: "#7dd3fc" },
+          { y: 108, label: "API · Node.js / NestJS", color: "#fde68a" },
+          { y: 164, label: "DATA · PostgreSQL / Redis", color: "#86efac" },
+        ].map((l, i) => (
+          <g data-layer={i}>
+            <rect data-draw x="40" y={l.y} width="220" height="36" rx="8" fill="none" stroke={l.color} stroke-width="1.5" />
+            <text x="150" y={l.y + 22} text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill={l.color} data-layer-label>{l.label}</text>
+          </g>
+        ))}
+        <path id="stack-path" data-draw d="M150 88 L150 108 M150 144 L150 164" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 4" class="text-white" />
+        <path id="stack-route" d="M28 70 L28 182" fill="none" />
+        <path data-draw d="M28 70 L28 182" fill="none" stroke="currentColor" stroke-opacity=".25" class="text-white" />
+        <circle data-packet cx="0" cy="0" r="6" fill="#fbbf24" />
+      </svg>
+    </div>
+    <h3 class="text-lg text-white">{stack.title}</h3>
+    <p class="mt-2 text-sm leading-relaxed opacity-80 text-pretty">{stack.text}</p>
+  </li>
+
+  <!-- 2 · Liderazgo: puntos dispersos que se alinean en formación detrás del líder -->
+  <li class="spot rounded-2xl border border-white/10 bg-white/[0.03] p-5" data-demo="team">
+    <div class={panel} aria-hidden="true">
+      <span class={api}>stagger · timeline</span>
+      <svg viewBox="0 0 300 225" class="absolute inset-0 h-full w-full">
+        <g data-team-lines>
+          {TEAM.slice(1).map((m) => (
+            <line x1={TEAM[0].to[0]} y1={TEAM[0].to[1] + 12} x2={m.to[0]} y2={m.to[1] + 12} stroke="#fde68a" stroke-opacity=".35" />
+          ))}
+        </g>
+        {TEAM.map((m, i) => (
+          <circle
+            data-member={i}
+            data-fx={m.from[0]}
+            data-fy={m.from[1] + 12}
+            data-tx={m.to[0]}
+            data-ty={m.to[1] + 12}
+            cx={m.to[0]}
+            cy={m.to[1] + 12}
+            r={i === 0 ? 11 : 7}
+            fill={i === 0 ? "#fbbf24" : "#7dd3fc"}
+            fill-opacity={i === 0 ? 1 : 0.85}
+          />
+        ))}
+      </svg>
+    </div>
+    <h3 class="text-lg text-white">{lead.title}</h3>
+    <p class="mt-2 text-sm leading-relaxed opacity-80 text-pretty">{lead.text}</p>
+  </li>
+
+  <!-- 3 · IA y nube: una nube que se transforma en destello de IA (morphTo) -->
+  <li class="spot rounded-2xl border border-white/10 bg-white/[0.03] p-5" data-demo="ai">
+    <div class={panel} aria-hidden="true">
+      <span class={api}>morphTo</span>
+      <svg viewBox="0 0 300 225" class="absolute inset-0 h-full w-full">
+        <defs>
+          <linearGradient id="ai-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f9a8d4" />
+            <stop offset="1" stop-color="#a78bfa" />
+          </linearGradient>
+        </defs>
+        <path data-morph-cloud d="M58 135 C52 118 70 102 92 104 C96 80 118 66 142 70 C160 72 172 84 178 96 C190 88 214 92 222 112 C244 114 254 132 246 148 C240 158 228 160 218 160 L95 160 C72 160 60 150 58 135 Z" fill="url(#ai-grad)" fill-opacity=".18" stroke="url(#ai-grad)" stroke-width="2" />
+        <path data-morph-spark d="M78 120 C132 109 144 95 150 45 C156 95 168 109 222 120 C168 131 156 145 150 195 C144 145 132 131 78 120 Z" fill="none" stroke="none" />
+        <path data-morph-cloud-target d="M58 135 C52 118 70 102 92 104 C96 80 118 66 142 70 C160 72 172 84 178 96 C190 88 214 92 222 112 C244 114 254 132 246 148 C240 158 228 160 218 160 L95 160 C72 160 60 150 58 135 Z" fill="none" stroke="none" />
+        {[[70, 60], [236, 64], [228, 180], [74, 182], [150, 28]].map(([x, y]) => (
+          <circle data-ai-dot cx={x} cy={y} r="3" fill="#f9a8d4" />
+        ))}
+      </svg>
+    </div>
+    <h3 class="text-lg text-white">{ai.title}</h3>
+    <p class="mt-2 text-sm leading-relaxed opacity-80 text-pretty">{ai.text}</p>
+  </li>
+</ul>

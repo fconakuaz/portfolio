@@ -1,0 +1,52 @@
+---
+// Habilidades en tipografía grande, una categoría a la vez (minimalista):
+// las categorías son palabras enormes y atenuadas; la activa se ilumina y despliega
+// sus tecnologías. Una barra fina marca el avance automático entre categorías.
+import { OTHER_TECH, SKILL_GROUPS, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const COLORS: Record<string, string> = {
+  frontend: "#7dd3fc", backend: "#fde68a", data: "#86efac", devops: "#c4b5fd", testing: "#fca5a5", "ai-assisted": "#f9a8d4",
+};
+---
+
+<section id="skills" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="skills-title">
+  <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.skillsKicker}</p>
+      <h2 id="skills-title" class="text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.skillsTitle}</h2>
+    </div>
+    <p class="max-w-xs text-sm opacity-60" data-reveal>{c.skillsHint}</p>
+  </div>
+
+  <ol data-sk-list class="border-t border-white/10">
+    {SKILL_GROUPS.map((g, i) => (
+      <li data-sk-row={i} data-open={i === 0 ? "" : undefined} class="sk-row relative border-b border-white/10" style={`--sk:${COLORS[g.id] ?? "#fde68a"}`}>
+        <button type="button" data-sk-word aria-expanded={i === 0 ? "true" : "false"} aria-controls={`sk-items-${g.id}`} class="flex w-full items-baseline gap-x-4 py-4 text-left md:py-5">
+          <span class="w-8 shrink-0 font-mono text-xs opacity-50">{String(i + 1).padStart(2, "0")}</span>
+          <span data-sk-title class="sk-title text-3xl leading-none font-bold tracking-tight md:text-6xl">{g.title[lang]}</span>
+          <span class="ms-auto shrink-0 font-mono text-xs opacity-50">{g.items.length}</span>
+        </button>
+        <div id={`sk-items-${g.id}`} data-sk-items class="sk-items pb-6 ps-12">
+          {g.blurb && <p class="mb-3 text-sm opacity-60">{g.blurb[lang]}</p>}
+          <ul class="flex flex-wrap gap-x-5 gap-y-2 text-base md:text-lg">
+            {g.items.map((it) => (
+              <li data-sk-item class="inline-flex items-center gap-x-2 text-white/90">
+                <span class="size-1.5 rounded-full" style={`background:${COLORS[g.id] ?? "#fde68a"}`}></span>{it}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <span data-sk-progress aria-hidden="true" class="absolute -bottom-px left-0 h-px w-full origin-left scale-x-0" style={`background:${COLORS[g.id] ?? "#fde68a"}`}></span>
+      </li>
+    ))}
+  </ol>
+
+  <p class="mt-8 text-sm text-pretty opacity-60" data-reveal>
+    <span class="text-amber-200/90">{c.otherTech}:</span> {OTHER_TECH.join(" · ")}
+  </p>
+</section>

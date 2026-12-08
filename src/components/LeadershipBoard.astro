@@ -1,0 +1,204 @@
+---
+// Ingeniería y liderazgo al estilo de animejs.com: un tablero tipo split-flap muestra la
+// práctica activa y, debajo, una mini escena SVG animada que la ilustra (una por práctica).
+// La cuadrícula de mosaicos permite elegir; al cambiar, una onda de stagger sale del activo.
+import Icon from "./Icon.astro";
+import { LEADERSHIP, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const total = String(LEADERSHIP.length).padStart(2, "0");
+const A = "#fbbf24", S = "#38bdf8", G = "#34d399", R = "#fb7185", V = "#a78bfa";
+const mono = "ui-monospace, SFMono-Regular, Menlo, monospace";
+const team = Array.from({ length: 6 }, (_, k) => {
+  const a = (k / 6) * Math.PI * 2 - Math.PI / 2;
+  return { x: 200 + 72 * Math.cos(a), y: 100 + 72 * Math.sin(a) };
+});
+const sprint = ["PLAN", "BUILD", "REVIEW", "RETRO"].map((l, k) => {
+  const a = (k / 4) * Math.PI * 2 - Math.PI / 2;
+  return { l, x: 200 + 62 * Math.cos(a), y: 100 + 62 * Math.sin(a) };
+});
+---
+
+<section id="leadership" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="leadership-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.leadershipTitle}</p>
+  <h2 id="leadership-title" class="mb-3 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.boardLead}</h2>
+  <p class="mb-8 max-w-prose text-lg opacity-80" data-reveal>{c.leadershipText}</p>
+
+  <div class="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+    <!-- Tablero -->
+    <div data-board class="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 p-5 shadow-2xl shadow-black/40 md:p-6" data-reveal="pop">
+      <div class="mb-4 flex items-center justify-between font-mono text-[11px] tracking-widest uppercase opacity-60" aria-hidden="true">
+        <span class="flex items-center gap-x-2"><span class="size-2 rounded-full bg-amber-300" data-board-led></span>{c.boardLabel}</span>
+        <span data-board-count>01 / {total}</span>
+      </div>
+      <p class="min-h-[2.6em] font-mono text-lg leading-tight font-bold text-amber-200 uppercase md:text-2xl" aria-live="polite">
+        <span data-board-text>{LEADERSHIP[0].t[lang]}</span>
+      </p>
+
+      <!-- Escenas: una mini animación por práctica -->
+      <svg data-board-svg viewBox="0 0 400 200" class="my-3 w-full flex-1" aria-hidden="true">
+        <!-- 01 · Decisiones técnicas: árbol de decisión -->
+        <g data-scene="0">
+          {[40, 100, 160].map((y) => <line data-l x1="60" y1="100" x2="190" y2={y} stroke="#fff" stroke-opacity=".25" stroke-width="1.5" />)}
+          <line data-win x1="210" y1="100" x2="330" y2="100" stroke={A} stroke-width="2.5" />
+          <circle cx="60" cy="100" r="12" fill={S} />
+          {[40, 100, 160].map((y, k) => (
+            <g data-opt={k}>
+              <circle cx="200" cy={y} r="10" fill="#0b0b10" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" />
+              <rect data-bar x="222" y={y - 4} width="70" height="8" rx="4" fill={k === 1 ? A : "#fff"} fill-opacity={k === 1 ? 1 : 0.3} style="transform-box: fill-box; transform-origin: left" />
+            </g>
+          ))}
+          <rect data-result x="330" y="84" width="44" height="32" rx="8" fill={A} />
+          <text x="352" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#0b0b10" font-family={mono}>ADR</text>
+        </g>
+
+        <!-- 02 · Coordinación de equipo: pulsos de sincronía -->
+        <g data-scene="1">
+          {team.map((p) => <line data-l x1="200" y1="100" x2={p.x.toFixed(1)} y2={p.y.toFixed(1)} stroke={S} stroke-opacity=".35" stroke-width="1.5" />)}
+          <circle data-ring cx="200" cy="100" r="20" fill="none" stroke={A} stroke-width="1.5" style="transform-box: fill-box; transform-origin: center" />
+          <circle cx="200" cy="100" r="16" fill={A} />
+          {team.map((p) => <circle data-node cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="10" fill={S} style="transform-box: fill-box; transform-origin: center" />)}
+        </g>
+
+        <!-- 03 · Priorización: las tareas se reordenan -->
+        <g data-scene="2">
+          {[["P3", 150, "#fff"], ["P1", 230, A], ["P5", 90, "#fff"], ["P2", 190, S], ["P4", 120, "#fff"]].map(([l, w, col], k) => (
+            <g data-task={k} data-prio={String(l).slice(1)}>
+              <rect x="110" y={22 + k * 32} width={w} height="22" rx="6" fill={String(col)} fill-opacity={col === "#fff" ? 0.15 : 0.85} />
+              <text x="96" y={37 + k * 32} text-anchor="end" font-size="11" font-weight="700" fill="#fff" fill-opacity=".7" font-family={mono}>{l}</text>
+            </g>
+          ))}
+        </g>
+
+        <!-- 04 · Revisiones de código: escáner, comentario y aprobación -->
+        <g data-scene="3">
+          {[150, 210, 120, 180, 90, 160].map((w, k) => (
+            <rect data-code={k} x="70" y={24 + k * 26} width={w} height="10" rx="5" fill="#fff" fill-opacity=".25" />
+          ))}
+          <rect data-scan x="60" y="18" width="250" height="22" rx="6" fill={S} fill-opacity=".15" />
+          <g data-comment opacity="0">
+            <rect x="290" y="64" width="80" height="34" rx="8" fill={A} />
+            <text x="330" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#0b0b10" font-family={mono}>nit: …</text>
+          </g>
+          <text data-check x="300" y="160" font-size="34" fill={G} opacity="0" font-family={mono}>✓</text>
+        </g>
+
+        <!-- 05 · Arquitectura: servicios dispersos que se organizan en capas -->
+        <g data-scene="4">
+          {[[200, 40], [130, 100], [270, 100], [160, 160], [240, 160]].map(([x, y], k) => (
+            <line data-arch-l x1="200" y1="40" x2={x} y2={y} stroke={V} stroke-opacity=".5" stroke-width="1.5" opacity={k === 0 ? 0 : 1} />
+          ))}
+          <line data-arch-l x1="130" y1="100" x2="160" y2="160" stroke={V} stroke-opacity=".5" stroke-width="1.5" />
+          <line data-arch-l x1="270" y1="100" x2="240" y2="160" stroke={V} stroke-opacity=".5" stroke-width="1.5" />
+          {[[200, 40, "UI"], [130, 100, "API"], [270, 100, "AUTH"], [160, 160, "DB"], [240, 160, "QUEUE"]].map(([x, y, l], k) => (
+            <g data-box={k} data-x={x} data-y={y}>
+              <rect x={Number(x) - 30} y={Number(y) - 14} width="60" height="28" rx="7" fill="#0b0b10" stroke={V} stroke-width="1.5" />
+              <text x={x} y={Number(y) + 4} text-anchor="middle" font-size="10" font-weight="700" fill={V} font-family={mono}>{l}</text>
+            </g>
+          ))}
+        </g>
+
+        <!-- 06 · Resolución de problemas: lo enredado se vuelve claro -->
+        <g data-scene="5">
+          <path data-tangle d="M60 100 C90 30 120 170 150 90 C170 40 200 160 230 80 C250 40 270 150 300 110 C320 90 330 100 340 100" fill="none" stroke={R} stroke-width="3" stroke-linecap="round" />
+          <path data-straight d="M60 100 C90 100 120 100 150 100 C170 100 200 100 230 100 C250 100 270 100 300 100 C320 100 330 100 340 100" fill="none" stroke="none" />
+          <path data-tangle-back d="M60 100 C90 30 120 170 150 90 C170 40 200 160 230 80 C250 40 270 150 300 110 C320 90 330 100 340 100" fill="none" stroke="none" />
+          <path id="solve-route" d="M60 100 L340 100" fill="none" />
+          <circle data-solve-dot r="7" fill={G} opacity="0" />
+          <circle cx="60" cy="100" r="6" fill="#fff" fill-opacity=".6" />
+          <circle cx="340" cy="100" r="9" fill="none" stroke={G} stroke-width="2" />
+        </g>
+
+        <!-- 07 · Documentación: el documento se escribe -->
+        <g data-scene="6">
+          <rect x="140" y="14" width="120" height="172" rx="10" fill="#0b0b10" stroke="#fff" stroke-opacity=".25" />
+          <rect data-doc x="156" y="32" width="70" height="10" rx="5" fill={A} style="transform-box: fill-box; transform-origin: left" />
+          {[88, 80, 70, 84, 60, 76, 52].map((w, k) => (
+            <rect data-doc x="156" y={56 + k * 16} width={w} height="6" rx="3" fill="#fff" fill-opacity=".35" style="transform-box: fill-box; transform-origin: left" />
+          ))}
+          <g data-doc-ok opacity="0">
+            <circle cx="262" cy="170" r="16" fill={G} />
+            <text x="262" y="176" text-anchor="middle" font-size="16" font-weight="700" fill="#0b0b10" font-family={mono}>✓</text>
+          </g>
+        </g>
+
+        <!-- 08 · Colaboración ágil: ciclo de sprint -->
+        <g data-scene="7">
+          <circle cx="200" cy="100" r="62" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="2" />
+          <g data-sprint-arrow style="transform-origin: 200px 100px">
+            <path d="M200 38 A62 62 0 0 1 262 100" fill="none" stroke={A} stroke-width="3" stroke-linecap="round" />
+            <path d="M256 92 L262 102 L270 92" fill="none" stroke={A} stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <text x="200" y="104" text-anchor="middle" font-size="11" letter-spacing="2" fill="#fff" fill-opacity=".6" font-family={mono}>SPRINT</text>
+          {sprint.map((s) => (
+            <g data-stage>
+              <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r="6" fill={S} />
+              <text x={(s.x + (s.x > 200 ? 14 : s.x < 200 ? -14 : 0)).toFixed(1)} y={(s.y + (s.y > 100 ? 20 : s.y < 100 ? -12 : 4)).toFixed(1)} text-anchor={s.x > 200 ? "start" : s.x < 200 ? "end" : "middle"} font-size="10" font-weight="700" fill={S} font-family={mono}>{s.l}</text>
+            </g>
+          ))}
+        </g>
+
+        <!-- 09 · Requisitos cambiantes: el plan se reajusta -->
+        <g data-scene="8">
+          {[[60, 120], [150, 90], [110, 140], [230, 80]].map(([x, w], k) => (
+            <rect data-gantt={k} x={x} y={30 + k * 34} width={w} height="20" rx="5" fill={[S, A, V, G][k]} fill-opacity=".8" />
+          ))}
+          <line x1="50" y1="20" x2="50" y2="170" stroke="#fff" stroke-opacity=".2" />
+          <g data-v2 opacity="0">
+            <rect x="318" y="14" width="46" height="24" rx="6" fill={R} />
+            <text x="341" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#0b0b10" font-family={mono}>v2</text>
+          </g>
+        </g>
+
+        <!-- 10 · Stakeholders: conversación -->
+        <g data-scene="9">
+          <circle cx="60" cy="150" r="16" fill={A} />
+          <circle cx="340" cy="150" r="16" fill={S} />
+          <g data-bubble="0" opacity="0">
+            <rect x="84" y="30" width="150" height="40" rx="10" fill={A} fill-opacity=".9" />
+            <rect x="98" y="44" width="90" height="6" rx="3" fill="#0b0b10" fill-opacity=".6" /><rect x="98" y="56" width="60" height="6" rx="3" fill="#0b0b10" fill-opacity=".6" />
+          </g>
+          <g data-bubble="1" opacity="0">
+            <rect x="166" y="86" width="150" height="40" rx="10" fill={S} fill-opacity=".9" />
+            <rect x="180" y="100" width="100" height="6" rx="3" fill="#0b0b10" fill-opacity=".6" /><rect x="180" y="112" width="70" height="6" rx="3" fill="#0b0b10" fill-opacity=".6" />
+          </g>
+          <g data-typing opacity="0">
+            {[0, 1, 2].map((k) => <circle data-dot cx={100 + k * 12} cy="150" r="4" fill="#fff" fill-opacity=".7" />)}
+          </g>
+        </g>
+
+        <!-- 11 · Mentoría: el conocimiento se transfiere y el equipo crece -->
+        <g data-scene="10">
+          <circle cx="90" cy="100" r="22" fill={A} />
+          {[50, 100, 150].map((y) => <line x1="112" y1="100" x2="300" y2={y} stroke={A} stroke-opacity=".2" stroke-dasharray="3 5" />)}
+          {[50, 100, 150].map((y) => <circle data-mentee cx="310" cy={y} r="7" fill={G} style="transform-box: fill-box; transform-origin: center" />)}
+          {[50, 100, 150, 50, 100, 150].map((y) => <circle data-spark data-ty={y} cx="112" cy="100" r="4" fill="#fde68a" opacity="0" />)}
+        </g>
+      </svg>
+
+      <!-- Barra de avance del ciclo automático -->
+      <span class="block h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
+        <span data-board-progress class="block h-full w-full origin-left bg-amber-200" style="scale: 0 1"></span>
+      </span>
+    </div>
+
+    <!-- Mosaicos -->
+    <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3" data-board-grid>
+      {LEADERSHIP.map((x, i) => (
+        <li>
+          <button type="button" data-board-item={i} aria-pressed={i === 0 ? "true" : "false"} class="board-tile flex h-full w-full flex-col items-start gap-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left text-sm transition hover:border-white/25">
+            <span class="flex w-full items-center justify-between">
+              <span class="board-icon grid size-8 place-items-center rounded-lg"><Icon name={x.icon} size={16} /></span>
+              <span class="font-mono text-[10px] opacity-50">{String(i + 1).padStart(2, "0")}</span>
+            </span>
+            <span class="leading-snug">{x.t[lang]}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

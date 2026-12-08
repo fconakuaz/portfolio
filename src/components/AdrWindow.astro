@@ -1,0 +1,65 @@
+---
+// ADR como ventana de editor (homologada con el pipeline y la línea de tiempo):
+// a la izquierda el documento Markdown se escribe línea por línea; a la derecha,
+// un diagrama de la decisión con mensajes que fluyen API → Cola → Worker → Email.
+import { ADR, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const NODES = [
+  { label: "API", x: 60, color: "#38bdf8" },
+  { label: "Queue", x: 180, color: "#fbbf24" },
+  { label: "Worker", x: 300, color: "#a78bfa" },
+  { label: "Email", x: 420, color: "#34d399" },
+];
+---
+
+<section id="decisions" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="adr-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>ADR</p>
+  <h2 id="adr-title" class="mb-3 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.decisionsTitle}</h2>
+  <p class="mb-8 max-w-prose text-lg opacity-80" data-reveal>{c.decisionsText}</p>
+
+  <div data-adr class="overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 font-mono text-xs shadow-2xl shadow-black/40" data-reveal="pop">
+    <div class="flex items-center gap-x-3 border-b border-white/10 px-4 py-2.5">
+      <span class="flex gap-1.5" aria-hidden="true"><span class="size-3 rounded-full bg-red-400/80"></span><span class="size-3 rounded-full bg-amber-300/80"></span><span class="size-3 rounded-full bg-emerald-400/80"></span></span>
+      <span class="truncate opacity-60">docs/adr/001-message-queue.md</span>
+      <span data-adr-status class="ms-auto rounded-md bg-emerald-400/10 px-2.5 py-1 text-emerald-300">● {c.adrAccepted}</span>
+    </div>
+
+    <div class="grid lg:grid-cols-[1.15fr_1fr]">
+      <!-- Documento -->
+      <div class="border-white/10 p-5 text-[13px] leading-relaxed lg:border-r">
+        <p data-adr-line class="mb-4 text-base text-white"># {ADR.title}</p>
+        {ADR.rows.map(([k, v]) => (
+          <div class="mb-4">
+            <p data-adr-line class="text-amber-200/90">## {k}</p>
+            <p data-adr-line lang="en" class="font-sans text-sm text-pretty opacity-85">{v}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- Diagrama de la decisión -->
+      <div class="flex flex-col justify-center gap-4 p-5">
+        <svg viewBox="0 0 480 170" class="w-full" aria-hidden="true">
+          <path id="adr-route" d="M60 70 L420 70" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="2" stroke-dasharray="4 6" class="text-white" />
+          {NODES.map((n, i) => (
+            <g data-adr-node={i} style={`transform-origin:${n.x}px 70px`}>
+              <rect x={n.x - 46} y="46" width="92" height="48" rx="10" fill="#0b0b10" stroke={n.color} stroke-width="1.5" />
+              <text x={n.x} y="75" text-anchor="middle" font-size="14" font-weight="700" fill={n.color} font-family="ui-monospace, monospace">{n.label}</text>
+            </g>
+          ))}
+          <!-- Cola: mensajes en espera -->
+          {[0, 1, 2].map((k) => <rect data-adr-msg x={162 + k * 13} y="104" width="9" height="9" rx="2" fill="#fbbf24" opacity=".25" />)}
+          {[0, 1, 2].map(() => <circle data-adr-packet r="5" fill="#fde68a" opacity="0" />)}
+          <text data-adr-ok x="420" y="125" text-anchor="middle" font-size="11" fill="#34d399" opacity="0" font-family="ui-monospace, monospace">✓ sent</text>
+          <text x="60" y="125" text-anchor="middle" font-size="10" fill="#fff" fill-opacity=".5" font-family="ui-monospace, monospace">202 Accepted</text>
+          <text x="300" y="125" text-anchor="middle" font-size="10" fill="#fff" fill-opacity=".5" font-family="ui-monospace, monospace">retry ×3</text>
+        </svg>
+        <p class="opacity-60">{c.adrDiagram}</p>
+      </div>
+    </div>
+  </div>
+</section>
