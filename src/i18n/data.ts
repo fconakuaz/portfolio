@@ -9,6 +9,8 @@ export const SITE = {
   linkedin:
     "https://www.linkedin.com/in/francisco-nak%C3%BA-acosta-z%C3%A1rate-a2693681/",
   github: "https://github.com/fconakuaz",
+  /** PDF generados con `pnpm cv` (scripts/cv.mjs). */
+  cv: { es: "/cv/Francisco-Acosta-CV.pdf", en: "/cv/Francisco-Acosta-Resume.pdf" },
 };
 
 export const LANGS = ["es", "en"] as const;
@@ -38,9 +40,19 @@ export const SKILL_GROUPS: SkillGroup[] = [
     items: ["Node.js", "NestJS", "Express", "REST APIs", "GraphQL", "Java", "Spring Boot"],
   },
   {
+    id: "mobile", icon: "smartphone",
+    title: { es: "Desarrollo móvil", en: "Mobile development" },
+    items: ["Android", "React Native", "Flutter"],
+  },
+  {
     id: "data", icon: "database",
     title: { es: "Datos y mensajería", en: "Databases & messaging" },
     items: ["PostgreSQL", "MongoDB", "SQL Server", "MySQL", "Oracle Database", "Redis", "RabbitMQ", "Database design", "Caching strategies", "Message-driven architectures"],
+  },
+  {
+    id: "cloud", icon: "cloud",
+    title: { es: "Nube", en: "Cloud" },
+    items: ["Microsoft Azure", "Amazon Web Services", "AWS Lambda", "API Gateway", "DynamoDB", "Amazon ECS", "Amazon EKS", "Amazon Bedrock"],
   },
   {
     id: "devops", icon: "git-branch",
@@ -139,7 +151,7 @@ export const PROJECTS: Project[] = [
     name: "What2Eat",
     featured: true,
     highlight: "ai",
-    badge: { es: "IA generativa · Gemini 2.0 Flash", en: "Generative AI · Gemini 2.0 Flash" },
+    badge: { es: "IA generativa · Gemini", en: "Generative AI · Gemini" },
     image: {
       src: "/projects/what2eat.webp",
       alt: { es: "Página de inicio de What2Eat", en: "What2Eat landing page" },
@@ -232,7 +244,7 @@ export const EDUCATION = [
 ];
 
 /** Tecnologías con las que he trabajado antes (se muestran en una línea discreta). */
-export const OTHER_TECH = ["PHP", "Laravel", "Flutter", "Dart", "jQuery", "Bootstrap", "JasperReports", "WooCommerce", "Figma", "Adobe XD", "Scrum"];
+export const OTHER_TECH = ["PHP", "Laravel", "Dart", "jQuery", "Bootstrap", "JasperReports", "WooCommerce", "Figma", "Adobe XD", "Scrum"];
 
 export interface Cert {
   name: string;
@@ -371,6 +383,7 @@ export const t = {
     educationTitle: "Educación y certificaciones",
     certsTitle: "Certificaciones",
     contactTitle: "Contacto",
+    downloadCv: "Descargar CV",
     contactText: "¿Tienes un proyecto o una oportunidad? Escríbeme por correo o conecta conmigo en LinkedIn.",
     langSwitch: { label: "English", href: "/en/" },
     footer: "Todos los derechos reservados.",
@@ -478,6 +491,7 @@ export const t = {
     educationTitle: "Education & certifications",
     certsTitle: "Certifications",
     contactTitle: "Contact",
+    downloadCv: "Download resume",
     contactText: "Have a project or an opportunity? Email me or connect on LinkedIn.",
     langSwitch: { label: "Español", href: "/es/" },
     footer: "All rights reserved.",

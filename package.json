@@ -9,7 +9,8 @@
     "check": "astro check",
     "astro": "astro",
     "depth": "node scripts/depth-map.mjs",
-    "brand": "node scripts/brand.mjs"
+    "brand": "node scripts/brand.mjs",
+    "cv": "node scripts/cv.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "4.0.20",

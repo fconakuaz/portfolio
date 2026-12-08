@@ -2,6 +2,7 @@
 // Contacto al estilo del cierre de animejs.com ("Start animating."):
 // titular enorme cuyas letras reaccionan al cursor, ondas de radar saliendo del correo
 // y un correo grande y magnético que se descifra al pasar el cursor.
+import Icon from "./Icon.astro";
 import IconEmail from "../icons/IconEmail.astro";
 import IconGithub from "../icons/IconGithub.astro";
 import IconLinkedin from "../icons/IconLinkedin.astro";
@@ -41,6 +42,7 @@ const [user, domain] = SITE.email.split("@");
 
   <ul class="mt-8 flex justify-center gap-3 font-mono text-xs tracking-widest uppercase" data-reveal>
     <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 px-4 py-2.5 transition hover:bg-white/10" href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-4" /> LinkedIn</a></li>
+    <li><a class="inline-flex items-center gap-x-2 rounded-md border border-amber-200/50 bg-amber-200/10 px-4 py-2.5 text-amber-100 transition hover:bg-amber-200/20" href={SITE.cv[lang]} download><Icon name="download" size={16} />{c.downloadCv}</a></li>
     <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 px-4 py-2.5 transition hover:bg-white/10" href={SITE.github} target="_blank" rel="noopener noreferrer"><IconGithub class="size-4" /> GitHub</a></li>
   </ul>
 </section>

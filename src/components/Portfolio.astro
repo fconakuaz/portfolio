@@ -58,6 +58,7 @@ const section = "mx-auto w-full max-w-280 px-4 pb-28";
         <ul data-hero class="flex flex-wrap gap-3 font-mono text-xs tracking-widest uppercase">
           <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 bg-white/5 px-4 py-2.5 transition hover:bg-white/10" data-email data-user={user} data-domain={domain} href="#contact"><IconEmail class="size-4" /><span class="normal-case tracking-normal">{user} [at] {domain}</span></a></li>
           <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 px-4 py-2.5 transition hover:bg-white/10" href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><IconLinkedin class="size-4" /> LinkedIn</a></li>
+          <li><a class="inline-flex items-center gap-x-2 rounded-md border border-amber-200/50 bg-amber-200/10 px-4 py-2.5 text-amber-100 transition hover:bg-amber-200/20" href={SITE.cv[lang]} download><Icon name="download" size={16} />{c.downloadCv}</a></li>
           <li><a class="inline-flex items-center gap-x-2 rounded-md border border-white/15 px-4 py-2.5 transition hover:bg-white/10" href={SITE.github} target="_blank" rel="noopener noreferrer"><IconGithub class="size-4" /> GitHub</a></li>
         </ul>
       </div>

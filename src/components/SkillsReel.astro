@@ -13,7 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 const c = t[lang];
 const COLORS: Record<string, string> = {
-  frontend: "#38bdf8", backend: "#fbbf24", data: "#34d399", devops: "#a78bfa", testing: "#fb7185", "ai-assisted": "#f472b6",
+  frontend: "#38bdf8", backend: "#fbbf24", mobile: "#fb923c", cloud: "#22d3ee", data: "#34d399", devops: "#a78bfa", testing: "#fb7185", "ai-assisted": "#f472b6",
 };
 const groups = SKILL_GROUPS.map((g, i) => ({ id: g.id, n: i, title: g.title[lang], items: g.items, color: COLORS[g.id] ?? "#fde68a" }));
 const sequence = groups.flatMap((g) => g.items.map((name) => ({ name, g: g.n })));
@@ -24,12 +24,15 @@ const SLUGS: Record<string, string> = {
   JavaScript: "javascript", TypeScript: "typescript", React: "react", "Next.js": "nextdotjs", Redux: "redux",
   "Vue.js": "vuedotjs", Angular: "angular", "Tailwind CSS": "tailwindcss", HTML5: "html5", CSS3: "css",
   "Node.js": "nodedotjs", NestJS: "nestjs", Express: "express", GraphQL: "graphql", Java: "openjdk", "Spring Boot": "springboot",
+  Android: "android", "React Native": "react", Flutter: "flutter",
   PostgreSQL: "postgresql", MongoDB: "mongodb", MySQL: "mysql", Redis: "redis", RabbitMQ: "rabbitmq",
   Git: "git", GitHub: "github", GitLab: "gitlab", "GitHub Actions": "githubactions", "GitLab CI/CD": "gitlab",
   Docker: "docker", Kubernetes: "kubernetes", Terraform: "terraform", Jest: "jest", Storybook: "storybook",
   "GitHub Copilot": "githubcopilot", "Claude Code": "claude", "Spec Kit": "github",
 };
 const FALLBACK: Record<string, string> = {
+  "Microsoft Azure": "cloud", "Amazon Web Services": "cloud", "AWS Lambda": "cloud", "API Gateway": "workflow", DynamoDB: "database",
+  "Amazon ECS": "boxes", "Amazon EKS": "boxes", "Amazon Bedrock": "brain-circuit",
   Zustand: "boxes", "Responsive Web Design": "monitor", "REST APIs": "server", "SQL Server": "database", "Oracle Database": "database",
   "Database design": "database", "Caching strategies": "gauge", "Message-driven architectures": "workflow",
   "Deployment pipelines": "git-branch", "Infrastructure as Code": "layers", Playwright: "flask-conical",
