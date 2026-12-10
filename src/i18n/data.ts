@@ -138,7 +138,6 @@ export const PROJECTS: Project[] = [
     badge: { es: "Logro principal · Pacto Mundial México (ONU)", en: "Main achievement · UN Global Compact Mexico" },
     image: {
       src: "/projects/logra.webp",
-      depth: "/projects/logra.depth.png",
       alt: { es: "Sitio de los Premios LOGRA en un navegador", en: "The LOGRA Awards website in a browser" },
     },
     description: {
