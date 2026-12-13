@@ -1,0 +1,104 @@
+---
+// Desarrollo móvil como un "estudio" con recarga en caliente (estilo editor de animejs.com):
+// a la izquierda el código de cada tecnología se escribe línea por línea; al terminar,
+// un destello de hot reload reconstruye la pantalla del teléfono con un stagger.
+// Sin JS se ven los tres fragmentos y el teléfono estático.
+import Icon from "./Icon.astro";
+import { MOBILE, t, type Lang } from "../i18n/data";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+
+// Resaltado mínimo en tiempo de compilación: cadenas, palabras clave y tipos.
+const KEYWORDS = new Set(["class", "extends", "return", "export", "default", "function", "public", "protected", "void", "new", "super", "override"]);
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const highlight = (line: string) =>
+  line.replace(/('[^']*'|"[^"]*"|@\w+|[A-Za-z_]\w*|[^'"@A-Za-z_]+)/g, (tok) => {
+    if (/^['"]/.test(tok)) return `<span class="text-amber-200">${esc(tok)}</span>`;
+    if (tok.startsWith("@")) return `<span class="text-pink-300">${esc(tok)}</span>`;
+    if (KEYWORDS.has(tok)) return `<span class="text-pink-300">${tok}</span>`;
+    if (/^[A-Z]/.test(tok)) return `<span class="text-sky-300">${tok}</span>`;
+    return esc(tok);
+  });
+const first = MOBILE[0];
+---
+
+<section id="mobile" class="mx-auto w-full max-w-280 px-4 pb-28" aria-labelledby="mobile-title">
+  <p class="mb-2 font-mono text-xs tracking-[0.2em] text-amber-200/90 uppercase" data-reveal>{c.mobileKicker}</p>
+  <h2 id="mobile-title" class="mb-3 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.mobileTitle}</h2>
+  <p class="mb-10 max-w-prose text-lg opacity-80" data-reveal>{c.mobileText}</p>
+
+  <div data-mobile class="grid items-center gap-10 lg:grid-cols-[1.3fr_0.7fr]" style={`--mc:${first.color}`}>
+    <!-- Editor -->
+    <div class="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 font-mono text-xs shadow-2xl shadow-black/40" data-reveal="pop">
+      <div class="flex items-center gap-x-3 border-b border-white/10 px-4 py-2.5">
+        <span class="flex gap-1.5" aria-hidden="true"><span class="size-3 rounded-full bg-red-400/80"></span><span class="size-3 rounded-full bg-amber-300/80"></span><span class="size-3 rounded-full bg-emerald-400/80"></span></span>
+        <div role="tablist" aria-label={c.mobileTitle} class="mobile-tabs no-scrollbar -mb-2.5 flex min-w-0 gap-x-1 overflow-x-auto">
+          {MOBILE.map((m, i) => (
+            <button type="button" role="tab" data-mobile-tab={i} data-color={m.color} data-platforms={m.targets.join(",")} aria-selected={i === 0 ? "true" : "false"} aria-controls={`mobile-panel-${m.id}`} class="mobile-tab shrink-0 border-b-2 border-transparent px-3 pt-1 pb-2 text-white/50 transition hover:text-white" style={`--sc:${m.color}`}>
+              {m.file}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="relative">
+        {MOBILE.map((m, i) => (
+          <article id={`mobile-panel-${m.id}`} role="tabpanel" data-mobile-panel={i} class="mobile-panel" data-active={i === 0 ? "" : undefined}>
+            <p class="flex items-center gap-x-3 border-b border-white/5 px-4 py-3 font-sans text-sm">
+              <span class="rounded-md px-2 py-0.5 font-mono text-xs font-bold text-neutral-900" style={`background:${m.color}`}>{m.name}</span>
+              <span class="opacity-75">{m.blurb[lang]}</span>
+            </p>
+            <pre class="overflow-x-auto px-4 py-4 leading-6"><code>{m.code.map((line, k) => (
+              <span data-code-line class="flex"><span class="w-7 shrink-0 text-white/25 select-none">{k + 1}</span><span class="whitespace-pre text-white/85" set:html={highlight(line)} /></span>
+            ))}</code></pre>
+          </article>
+        ))}
+      </div>
+
+      <div class="flex items-center gap-x-3 border-t border-white/10 px-4 py-2.5">
+        <span data-reload class="inline-flex shrink-0 items-center whitespace-nowrap gap-x-1.5 rounded-md px-2.5 py-1" style="color:var(--mc); background:color-mix(in oklab, var(--mc) 12%, transparent)">
+          <Icon name="zap" size={12} />{c.mobileReload}
+        </span>
+        <span class="ms-auto hidden whitespace-nowrap opacity-60 sm:inline">{c.mobileTargets}:</span>
+        <span data-targets class="ms-auto flex gap-x-1.5 sm:ms-0">
+          {first.targets.map((tg) => <span class="rounded-md border border-white/10 px-2 py-1 text-white">{tg}</span>)}
+        </span>
+      </div>
+    </div>
+
+    <!-- Teléfono -->
+    <div class="mx-auto w-full max-w-[15rem] sm:max-w-[17rem]" aria-hidden="true">
+      <div data-phone class="relative aspect-[9/19] rounded-[2.6rem] border border-white/15 bg-neutral-950 p-2.5 shadow-2xl shadow-black/50">
+        <div class="relative flex h-full flex-col overflow-hidden rounded-[2rem] bg-neutral-900">
+          <span class="absolute top-2 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-black"></span>
+          <div class="flex justify-between px-5 pt-2.5 pb-1 font-mono text-[10px] text-white/60"><span>9:41</span><span>● ● ●</span></div>
+          <div data-ui class="mx-3 mt-3 flex items-center gap-x-2 rounded-xl px-3 py-3" style="background:var(--mc)">
+            <span class="h-2 w-4 rounded-full bg-neutral-900/70"></span>
+            <span class="h-2.5 w-20 rounded-full bg-neutral-900/80"></span>
+          </div>
+          <div data-ui class="mx-3 mt-3 rounded-xl border border-white/10 bg-white/5 p-3">
+            <span class="mb-2 block h-2 w-16 rounded-full" style="background:var(--mc)"></span>
+            <span class="mb-1.5 block h-1.5 w-full rounded-full bg-white/20"></span>
+            <span class="block h-1.5 w-3/4 rounded-full bg-white/20"></span>
+          </div>
+          {[0, 1, 2, 3].map((k) => (
+            <div data-ui class="mx-3 mt-2 flex items-center gap-x-3 rounded-xl bg-white/5 px-3 py-2.5">
+              <span class="size-7 shrink-0 rounded-full" style={`background:color-mix(in oklab, var(--mc) ${80 - k * 15}%, transparent)`}></span>
+              <span class="flex-1">
+                <span class="mb-1.5 block h-1.5 rounded-full bg-white/40" style={`width:${70 - k * 10}%`}></span>
+                <span class="block h-1.5 w-1/2 rounded-full bg-white/15"></span>
+              </span>
+            </div>
+          ))}
+          <span data-ui data-fab class="absolute right-4 bottom-8 grid size-11 place-items-center rounded-2xl text-xl font-bold text-neutral-900 shadow-lg" style="background:var(--mc)">+</span>
+          <span class="absolute bottom-2 left-1/2 h-1 w-24 -translate-x-1/2 rounded-full bg-white/40"></span>
+          <span data-flash class="pointer-events-none absolute inset-0 opacity-0" style="background:radial-gradient(circle at 50% 40%, var(--mc), transparent 70%)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

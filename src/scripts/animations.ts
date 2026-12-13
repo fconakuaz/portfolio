@@ -756,6 +756,58 @@ if (!reduce) {
     }, 0.3);
   }
 
+  // --- Desarrollo móvil: el código se escribe y el teléfono se reconstruye con hot reload ---
+  const mobile = document.querySelector<HTMLElement>("[data-mobile]");
+  if (mobile) {
+    const tabs = $$<HTMLButtonElement>("[data-mobile-tab]", mobile);
+    const panels = $$("[data-mobile-panel]", mobile);
+    const ui = $$("[data-ui]", mobile);
+    const fab = mobile.querySelector<HTMLElement>("[data-fab]")!;
+    const flash = mobile.querySelector<HTMLElement>("[data-flash]")!;
+    const reload = mobile.querySelector<HTMLElement>("[data-reload]")!;
+    const targets = mobile.querySelector<HTMLElement>("[data-targets]")!;
+    let current = 0;
+    let auto = true;
+    let tl: ReturnType<typeof createTimeline> | undefined;
+    let timer: number | undefined;
+    const show = (i: number) => {
+      current = i;
+      tl?.pause();
+      const tab = tabs[i];
+      tabs.forEach((t, k) => t.setAttribute("aria-selected", String(k === i)));
+      panels.forEach((p, k) => (k === i ? p.setAttribute("data-active", "") : p.removeAttribute("data-active")));
+      mobile.style.setProperty("--mc", tab.dataset.color!);
+      targets.replaceChildren(...tab.dataset.platforms!.split(",").map((name) => {
+        const el = document.createElement("span");
+        el.className = "rounded-md border border-white/10 px-2 py-1 text-white";
+        el.textContent = name;
+        return el;
+      }));
+      const lines = $$("[data-code-line]", panels[i]);
+      const typed = 110 * lines.length;
+      animate(ui, { opacity: 0.15, duration: 250 });
+      tl = createTimeline()
+        .add(lines, { opacity: [0, 1], translateX: [-8, 0], duration: 300, delay: stagger(110), ease: "outQuad" }, 0)
+        .add(reload, { scale: [1, 1.15, 1], duration: 450, ease: "outBack(3)" }, typed)
+        .add(flash, { opacity: [0, 0.45, 0], duration: 700, ease: "outQuad" }, typed)
+        .add(ui, { opacity: [0.15, 1], translateY: [18, 0], scale: [0.92, 1], duration: 600, delay: stagger(70), ease: "outBack(1.6)" }, typed + 100)
+        .add(fab, { rotate: [-90, 0], duration: 600, ease: "outBack(2)" }, typed + 500)
+        .add(targets.children, { opacity: [0, 1], translateY: [6, 0], duration: 300, delay: stagger(80) }, typed + 300);
+    };
+    const loop = () => {
+      window.clearTimeout(timer);
+      if (!auto) return;
+      timer = window.setTimeout(() => { show((current + 1) % tabs.length); loop(); }, 6000);
+    };
+    animate($$("[data-code-line]", mobile), { opacity: 0, duration: 0 });
+    animate(ui, { opacity: 0, duration: 0 });
+    onView(mobile, () => {
+      show(0);
+      new IntersectionObserver(([e]) => (e.isIntersecting ? loop() : window.clearTimeout(timer))).observe(mobile);
+    }, 0.3);
+    tabs.forEach((t, i) => t.addEventListener("click", () => { auto = false; window.clearTimeout(timer); show(i); }));
+  }
+
   // --- Nube y DevOps: pipeline de despliegue ---
   const pipe = document.querySelector<HTMLElement>("[data-pipeline]");
   if (pipe) {

@@ -16,7 +16,7 @@ interface Props {
 const { lang, home = false, langHref, showBlog = false } = Astro.props;
 const c = t[lang];
 const base = home ? "" : `/${lang}/`;
-const navIds = ["about", "experience", "projects", "skills", "cloud", "ai", "leadership"] as const;
+const navIds = ["about", "experience", "projects", "skills", "mobile", "cloud", "ai", "leadership"] as const;
 const otherLang = lang === "es" ? "en" : "es";
 const otherHref = langHref ?? c.langSwitch.href;
 ---

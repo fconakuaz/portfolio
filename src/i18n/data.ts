@@ -83,6 +83,66 @@ export const CLOUD = {
   ],
 };
 
+/** Desarrollo móvil: un fragmento de código por tecnología; el teléfono "recarga" al cambiar. */
+export interface MobileStack {
+  id: string;
+  name: string;
+  color: string;
+  file: string;
+  /** Plataformas a las que compila. */
+  targets: string[];
+  blurb: L;
+  code: string[];
+}
+export const MOBILE: MobileStack[] = [
+  {
+    id: "flutter", name: "Flutter", color: "#38bdf8", file: "lib/main.dart", targets: ["iOS", "Android"],
+    blurb: { es: "Un solo código en Dart, widgets propios e interfaz idéntica en iOS y Android.", en: "One Dart codebase, its own widgets and the same UI on iOS and Android." },
+    code: [
+      "class HomeScreen extends StatelessWidget {",
+      "  @override",
+      "  Widget build(BuildContext context) {",
+      "    return Scaffold(",
+      "      appBar: AppBar(title: Text('Home')),",
+      "      body: ListView(children: items),",
+      "      floatingActionButton: AddButton(),",
+      "    );",
+      "  }",
+      "}",
+    ],
+  },
+  {
+    id: "react-native", name: "React Native", color: "#61dafb", file: "App.tsx", targets: ["iOS", "Android"],
+    blurb: { es: "React y TypeScript con componentes nativos: el mismo modelo mental que en la web.", en: "React and TypeScript with native components: the same mental model as on the web." },
+    code: [
+      "export default function App() {",
+      "  return (",
+      "    <SafeAreaView style={styles.screen}>",
+      "      <Header title=\"Home\" />",
+      "      <FlatList data={items} renderItem={Row} />",
+      "      <Fab onPress={addItem} />",
+      "    </SafeAreaView>",
+      "  );",
+      "}",
+    ],
+  },
+  {
+    id: "android", name: "Android", color: "#a3e635", file: "MainActivity.java", targets: ["Android"],
+    blurb: { es: "Apps nativas con el SDK de Android: actividades, layouts y listas.", en: "Native apps with the Android SDK: activities, layouts and lists." },
+    code: [
+      "public class MainActivity extends AppCompatActivity {",
+      "  @Override",
+      "  protected void onCreate(Bundle state) {",
+      "    super.onCreate(state);",
+      "    setContentView(R.layout.activity_main);",
+      "    RecyclerView list = findViewById(R.id.list);",
+      "    list.setAdapter(new ItemAdapter(items));",
+      "  }",
+      "}",
+    ],
+  },
+];
+
 export const AI_GROUPS = [
   { icon: "boxes", title: { es: "Frameworks", en: "Frameworks" } as L, items: ["LangGraph", "Strands Agents", "AI SDKs", "Amazon Bedrock"] },
   { icon: "workflow", title: { es: "Arquitectura de agentes", en: "Agent architecture" } as L, items: ["Agent orchestration", "Tool calling", "Multi-step workflows", "State management", "Context management", "Agent memory", "Human-in-the-loop"] },
@@ -285,7 +345,7 @@ export const t = {
     title: "Paco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
     description:
       "Ingeniero de software con 18 años de experiencia. Full stack con TypeScript, React, Next.js, Node.js y NestJS. Technical Lead. Disponible para trabajo remoto internacional.",
-    nav: { about: "Sobre mí", skills: "Habilidades", cloud: "Nube", experience: "Experiencia", projects: "Proyectos", ai: "IA", leadership: "Liderazgo", contact: "Contacto" },
+    nav: { about: "Sobre mí", skills: "Habilidades", cloud: "Nube", mobile: "Móvil", experience: "Experiencia", projects: "Proyectos", ai: "IA", leadership: "Liderazgo", contact: "Contacto" },
     skip: "Saltar al contenido",
     hello: "Hola, soy",
     role: "Senior Full Stack & AI Software Engineer · Technical Lead",
@@ -327,6 +387,11 @@ export const t = {
     pipelineDeploying: "desplegando…",
     pipelineDone: "desplegado",
     agentKicker: "Agent loop",
+    mobileKicker: "Un código · iOS y Android",
+    mobileTitle: "Desarrollo móvil",
+    mobileText: "Apps multiplataforma con Flutter y React Native, y apps nativas para Android.",
+    mobileReload: "recarga en caliente",
+    mobileTargets: "Compila para",
     contactHeadline: "Construyamos algo.",
     adrAccepted: "Aceptada",
     adrDiagram: "La API responde de inmediato; el worker envía el correo y reintenta si falla.",
@@ -393,7 +458,7 @@ export const t = {
     title: "Paco Acosta | Senior Full Stack & AI Engineer · Technical Lead",
     description:
       "Software engineer with 18 years of experience. Full stack with TypeScript, React, Next.js, Node.js and NestJS. Technical Lead. Available for remote work with international teams.",
-    nav: { about: "About", skills: "Skills", cloud: "Cloud", experience: "Experience", projects: "Projects", ai: "AI", leadership: "Leadership", contact: "Contact" },
+    nav: { about: "About", skills: "Skills", cloud: "Cloud", mobile: "Mobile", experience: "Experience", projects: "Projects", ai: "AI", leadership: "Leadership", contact: "Contact" },
     skip: "Skip to content",
     hello: "Hi, I'm",
     role: "Senior Full Stack & AI Software Engineer · Technical Lead",
@@ -435,6 +500,11 @@ export const t = {
     pipelineDeploying: "deploying…",
     pipelineDone: "deployed",
     agentKicker: "Agent loop",
+    mobileKicker: "One codebase · iOS & Android",
+    mobileTitle: "Mobile development",
+    mobileText: "Cross-platform apps with Flutter and React Native, and native Android apps.",
+    mobileReload: "hot reload",
+    mobileTargets: "Builds for",
     contactHeadline: "Let's build something.",
     adrAccepted: "Accepted",
     adrDiagram: "The API responds right away; the worker sends the email and retries on failure.",
