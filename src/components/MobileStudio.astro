@@ -1,10 +1,10 @@
 ---
-// Desarrollo móvil como un "estudio" con recarga en caliente (estilo editor de animejs.com).
-// Cada línea de código construye su pieza en la pantalla (barra, lista, botón…) en dos
-// teléfonos a la vez: un mismo código → iOS y Android. Con Android nativo el iPhone se apaga.
-// Pasar el cursor por una línea ilumina su pieza; el botón "+" agrega un elemento.
-// Sin JS se ven los tres fragmentos y los teléfonos completos.
-import Icon from "./Icon.astro";
+// Desarrollo móvil: tres tarjetas (Flutter, React Native, Android) con logo, lenguaje y
+// plataformas. Al elegir una, la pantalla se arma pieza por pieza en dos teléfonos:
+// con las multiplataforma se arman iOS y Android; con Android nativo el iPhone se apaga.
+// La tarjeta activa muestra una barra de progreso hasta la siguiente (estilo animejs.com).
+// El botón "+" de cada teléfono agrega un elemento. Sin JS se ven las tarjetas y los teléfonos completos.
+import * as simpleIcons from "simple-icons";
 import { MOBILE, t, type Lang } from "../i18n/data";
 
 interface Props {
@@ -13,16 +13,9 @@ interface Props {
 const { lang } = Astro.props;
 const c = t[lang];
 
-// Resaltado mínimo en tiempo de compilación: cadenas, anotaciones, palabras clave y tipos.
-const KEYWORDS = new Set(["class", "extends", "return", "export", "default", "function", "public", "protected", "void", "new", "super"]);
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const highlight = (line: string) =>
-  line.replace(/('[^']*'|"[^"]*"|@\w+|[A-Za-z_]\w*|[^'"@A-Za-z_]+)/g, (tok) => {
-    if (/^['"]/.test(tok)) return `<span class="text-amber-200">${esc(tok)}</span>`;
-    if (tok.startsWith("@") || KEYWORDS.has(tok)) return `<span class="text-pink-300">${esc(tok)}</span>`;
-    if (/^[A-Z]/.test(tok)) return `<span class="text-sky-300">${tok}</span>`;
-    return esc(tok);
-  });
+const bySlug = Object.fromEntries(Object.values(simpleIcons).filter((x: any) => x && x.slug).map((x: any) => [x.slug, x]));
+const logo = (slug: string) => bySlug[slug].path as string;
+const PLATFORM_LOGO = { iOS: logo("apple"), Android: logo("android") };
 const first = MOBILE[0];
 const DEVICES = [
   { os: "ios", label: "iOS" },
@@ -35,44 +28,37 @@ const DEVICES = [
   <h2 id="mobile-title" class="mb-3 text-3xl font-bold tracking-tight text-white md:text-5xl" data-title>{c.mobileTitle}</h2>
   <p class="mb-10 max-w-prose text-lg opacity-80" data-reveal>{c.mobileText}</p>
 
-  <div data-mobile class="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]" style={`--mc:${first.color}`}>
-    <!-- Editor -->
-    <div class="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-neutral-900 font-mono text-xs shadow-2xl shadow-black/40" data-reveal="pop">
-      <div class="flex items-center gap-x-3 border-b border-white/10 px-4 py-2.5">
-        <span class="flex gap-1.5" aria-hidden="true"><span class="size-3 rounded-full bg-red-400/80"></span><span class="size-3 rounded-full bg-amber-300/80"></span><span class="size-3 rounded-full bg-emerald-400/80"></span></span>
-        <div role="tablist" aria-label={c.mobileTitle} class="mobile-tabs no-scrollbar -mb-2.5 flex min-w-0 gap-x-1 overflow-x-auto">
-          {MOBILE.map((m, i) => (
-            <button type="button" role="tab" id={`mobile-tab-${m.id}`} data-mobile-tab={i} data-color={m.color} data-platforms={m.targets.join(",")} aria-selected={i === 0 ? "true" : "false"} aria-controls={`mobile-panel-${m.id}`} class="mobile-tab shrink-0 border-b-2 border-transparent px-3 pt-1 pb-2 text-white/50 transition hover:text-white" style={`--sc:${m.color}`}>
-              {m.file}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div class="relative">
-        {MOBILE.map((m, i) => (
-          <article id={`mobile-panel-${m.id}`} role="tabpanel" aria-labelledby={`mobile-tab-${m.id}`} data-mobile-panel={i} class="mobile-panel" data-active={i === 0 ? "" : undefined}>
-            <p class="flex items-center gap-x-3 border-b border-white/5 px-4 py-3 font-sans text-sm">
-              <span class="shrink-0 rounded-md px-2 py-0.5 font-mono text-xs font-bold text-neutral-900" style={`background:${m.color}`}>{m.name}</span>
-              <span class="opacity-75">{m.blurb[lang]}</span>
-            </p>
-            <pre class="overflow-x-auto py-3 leading-6"><code>{m.code.map((line, k) => (
-              <span data-code-line data-builds={m.builds[k]?.join(" ")} class="code-line flex px-4"><span class="w-7 shrink-0 text-white/25 select-none">{k + 1}</span><span class="whitespace-pre text-white/85" set:html={highlight(line)} />{m.builds[k] && <span class="code-tag ms-3 hidden self-center rounded sm:inline-block px-1.5 text-[10px] leading-4" aria-hidden="true">→ {m.builds[k].join(" · ")}</span>}</span>
-            ))}</code></pre>
-          </article>
-        ))}
-      </div>
-
-      <div class="flex items-center gap-x-3 border-t border-white/10 px-4 py-2.5">
-        <span data-reload class="inline-flex shrink-0 items-center gap-x-1.5 whitespace-nowrap rounded-md px-2.5 py-1" style="color:var(--mc); background:color-mix(in oklab, var(--mc) 12%, transparent)">
-          <Icon name="zap" size={12} />{c.mobileReload}
-        </span>
-        <span class="ms-auto hidden whitespace-nowrap opacity-60 sm:inline">{c.mobileTargets}:</span>
-        <span data-targets class="ms-auto flex gap-x-1.5 sm:ms-0">
-          {first.targets.map((tg) => <span class="rounded-md border border-white/10 px-2 py-1 text-white">{tg}</span>)}
-        </span>
-      </div>
-    </div>
+  <div data-mobile class="grid items-center gap-10 lg:grid-cols-[1fr_1fr]" style={`--mc:${first.color}`}>
+    <!-- Tecnologías -->
+    <ul class="space-y-3" data-stagger="left">
+      {MOBILE.map((m, i) => (
+        <li>
+          <button type="button" data-mobile-tab={i} data-color={m.color} data-platforms={m.targets.join(",")} aria-pressed={i === 0 ? "true" : "false"} class="mobile-card relative w-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left transition hover:bg-white/[0.06] md:p-5" style={`--sc:${m.color}`}>
+            <span class="flex items-center gap-x-4">
+              <span class="mobile-logo grid size-12 shrink-0 place-items-center rounded-xl md:size-14" style={`color:${m.color}; background:color-mix(in oklab, ${m.color} 14%, transparent)`}>
+                <svg viewBox="0 0 24 24" class="size-7 md:size-8" fill="currentColor" aria-hidden="true"><path d={logo(m.logo)} /></svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-xl font-semibold text-white md:text-2xl">{m.name}</span>
+                <span class="block font-mono text-xs tracking-wider text-white/55">{m.language}</span>
+              </span>
+              <span class="flex shrink-0 gap-x-1.5">
+                {(["iOS", "Android"] as const).map((p) => (
+                  <span class={`grid size-8 place-items-center rounded-lg border ${m.targets.includes(p) ? "border-white/15 text-white" : "border-white/5 text-white/15"}`} title={p}>
+                    <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" role="img" aria-label={p}><path d={PLATFORM_LOGO[p]} /></svg>
+                  </span>
+                ))}
+              </span>
+            </span>
+            <span class="mobile-detail mt-3 block ps-16 md:ps-[4.5rem]">
+              <span class="mb-1 block font-mono text-[11px] tracking-widest uppercase" style={`color:${m.color}`}>{m.targets.length > 1 ? c.mobileCross : c.mobileNative}</span>
+              <span class="block text-sm text-pretty opacity-80">{m.blurb[lang]}</span>
+            </span>
+            <span data-progress class="absolute inset-x-0 bottom-0 h-0.5 origin-left" style={`background:${m.color}; transform:scaleX(0)`}></span>
+          </button>
+        </li>
+      ))}
+    </ul>
 
     <!-- Un código → dos teléfonos -->
     <div>
@@ -117,7 +103,7 @@ const DEVICES = [
                 <span data-off-label class="pointer-events-none absolute inset-0 grid place-items-center opacity-0"><span class="rounded-full border border-white/15 bg-neutral-950/90 px-3 py-1.5 font-mono text-[10px] tracking-widest whitespace-nowrap text-white uppercase">{c.mobileOnlyAndroid}</span></span>
               </div>
             </div>
-            <figcaption class="mt-3 text-center font-mono text-[11px] tracking-[0.2em] text-white/60 uppercase">{d.label}</figcaption>
+            <figcaption class="mt-3 flex items-center justify-center gap-x-1.5 font-mono text-[11px] tracking-[0.2em] text-white/60 uppercase"><svg viewBox="0 0 24 24" class="size-3.5" fill="currentColor" aria-hidden="true"><path d={PLATFORM_LOGO[d.label]} /></svg>{d.label}</figcaption>
           </figure>
         ))}
       </div>

@@ -183,16 +183,11 @@ html.anim .agent-panel:not([data-active]) { display: none; }
 html.anim [data-agent-tabs] { display: flex; }
 [data-agent-tab][aria-selected="true"] { background: var(--sc); border-color: transparent; }
 
-/* Desarrollo móvil: un fragmento a la vez con JS; sin JS se ven todos y se ocultan las pestañas. */
-html.anim .mobile-panel:not([data-active]) { display: none; }
-html:not(.anim) .mobile-tabs { display: none; }
-.mobile-tab[aria-selected="true"] { color: var(--color-white); border-color: var(--sc); }
-.code-line { transition: background-color .25s, box-shadow .25s; }
-.code-line[data-current], .code-line[data-builds]:hover { background: color-mix(in oklab, var(--mc) 10%, transparent); box-shadow: inset 2px 0 var(--mc); }
-.code-tag { color: var(--mc); background: color-mix(in oklab, var(--mc) 12%, transparent); }
+/* Desarrollo móvil: tarjeta activa con el color de su tecnología. */
+.mobile-card[aria-pressed="true"] { border-color: color-mix(in oklab, var(--sc) 55%, transparent); background: color-mix(in oklab, var(--sc) 8%, transparent); }
+html.anim .mobile-card[aria-pressed="false"] .mobile-detail { display: none; }
 [data-part] { transition: outline-color .25s; outline: 1.5px solid transparent; outline-offset: 2px; }
 [data-part="screen"] { outline: none; }
-[data-part].is-lit { outline-color: var(--mc); }
 [data-screen] > :not([data-off-label]) { transition: opacity .5s, filter .5s; }
 .device[data-off] [data-screen] > :not([data-off-label]) { opacity: .3; filter: grayscale(1); }
 .device figcaption { transition: opacity .5s; }

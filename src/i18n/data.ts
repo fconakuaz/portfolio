@@ -83,69 +83,31 @@ export const CLOUD = {
   ],
 };
 
-/** Desarrollo móvil: un fragmento de código por tecnología; el teléfono "recarga" al cambiar. */
+/** Desarrollo móvil: una tarjeta por tecnología; al elegirla se arma la pantalla en los teléfonos. */
 export interface MobileStack {
   id: string;
   name: string;
+  /** Slug de simple-icons para el logo. */
+  logo: string;
   color: string;
-  file: string;
-  /** Plataformas a las que compila. */
-  targets: string[];
+  /** Lenguaje con el que se programa. */
+  language: string;
+  /** Plataformas a las que llega. */
+  targets: ("iOS" | "Android")[];
   blurb: L;
-  code: string[];
-  /** Qué pieza de la pantalla construye cada línea (índice de línea → piezas). */
-  builds: Record<number, MobilePart[]>;
 }
-export type MobilePart = "screen" | "bar" | "card" | "rows" | "fab";
 export const MOBILE: MobileStack[] = [
   {
-    id: "flutter", name: "Flutter", color: "#38bdf8", file: "lib/main.dart", targets: ["iOS", "Android"],
-    blurb: { es: "Un solo código en Dart, widgets propios e interfaz idéntica en iOS y Android.", en: "One Dart codebase, its own widgets and the same UI on iOS and Android." },
-    code: [
-      "class HomeScreen extends StatelessWidget {",
-      "  @override",
-      "  Widget build(BuildContext context) {",
-      "    return Scaffold(",
-      "      appBar: AppBar(title: Text('Home')),",
-      "      body: ListView(children: items),",
-      "      floatingActionButton: AddButton(),",
-      "    );",
-      "  }",
-      "}",
-    ],
-    builds: { 3: ["screen"], 4: ["bar"], 5: ["card", "rows"], 6: ["fab"] },
+    id: "flutter", name: "Flutter", logo: "flutter", color: "#54c5f8", language: "Dart", targets: ["iOS", "Android"],
+    blurb: { es: "Un solo código para iOS y Android, con la misma interfaz en los dos.", en: "One codebase for iOS and Android, with the same interface on both." },
   },
   {
-    id: "react-native", name: "React Native", color: "#61dafb", file: "App.tsx", targets: ["iOS", "Android"],
-    blurb: { es: "React y TypeScript con componentes nativos: el mismo modelo mental que en la web.", en: "React and TypeScript with native components: the same mental model as on the web." },
-    code: [
-      "export default function App() {",
-      "  return (",
-      "    <SafeAreaView style={styles.screen}>",
-      "      <Header title=\"Home\" />",
-      "      <FlatList data={items} renderItem={Row} />",
-      "      <Fab onPress={addItem} />",
-      "    </SafeAreaView>",
-      "  );",
-      "}",
-    ],
-    builds: { 2: ["screen"], 3: ["bar"], 4: ["card", "rows"], 5: ["fab"] },
+    id: "react-native", name: "React Native", logo: "react", color: "#61dafb", language: "JavaScript · TypeScript", targets: ["iOS", "Android"],
+    blurb: { es: "Apps con React, lo mismo que uso en la web, convertido en pantallas nativas de iOS y Android.", en: "Apps built with React, the same as I use on the web, turned into native iOS and Android screens." },
   },
   {
-    id: "android", name: "Android", color: "#a3e635", file: "MainActivity.java", targets: ["Android"],
-    blurb: { es: "Apps nativas con el SDK de Android: actividades, layouts y listas.", en: "Native apps with the Android SDK: activities, layouts and lists." },
-    code: [
-      "public class MainActivity extends AppCompatActivity {",
-      "  @Override",
-      "  protected void onCreate(Bundle state) {",
-      "    super.onCreate(state);",
-      "    setContentView(R.layout.activity_main);",
-      "    RecyclerView list = findViewById(R.id.list);",
-      "    list.setAdapter(new ItemAdapter(items));",
-      "  }",
-      "}",
-    ],
-    builds: { 4: ["screen", "bar", "fab"], 5: ["card"], 6: ["rows"] },
+    id: "android", name: "Android", logo: "android", color: "#3ddc84", language: "Java", targets: ["Android"],
+    blurb: { es: "Apps nativas para Android con el SDK oficial de Google.", en: "Native Android apps with Google's official SDK." },
   },
 ];
 
@@ -396,8 +358,8 @@ export const t = {
     mobileKicker: "Un código · iOS y Android",
     mobileTitle: "Desarrollo móvil",
     mobileText: "Apps multiplataforma con Flutter y React Native, y apps nativas para Android.",
-    mobileReload: "recarga en caliente",
-    mobileTargets: "Compila para",
+    mobileCross: "Un código → iOS y Android",
+    mobileNative: "Nativo → Android",
     mobileOnlyAndroid: "Solo Android",
     mobileHint: "Toca “+” para agregar un elemento",
     contactHeadline: "Construyamos algo.",
@@ -511,8 +473,8 @@ export const t = {
     mobileKicker: "One codebase · iOS & Android",
     mobileTitle: "Mobile development",
     mobileText: "Cross-platform apps with Flutter and React Native, and native Android apps.",
-    mobileReload: "hot reload",
-    mobileTargets: "Builds for",
+    mobileCross: "One codebase → iOS & Android",
+    mobileNative: "Native → Android",
     mobileOnlyAndroid: "Android only",
     mobileHint: "Tap “+” to add an item",
     contactHeadline: "Let's build something.",
