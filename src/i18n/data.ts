@@ -93,7 +93,10 @@ export interface MobileStack {
   targets: string[];
   blurb: L;
   code: string[];
+  /** Qué pieza de la pantalla construye cada línea (índice de línea → piezas). */
+  builds: Record<number, MobilePart[]>;
 }
+export type MobilePart = "screen" | "bar" | "card" | "rows" | "fab";
 export const MOBILE: MobileStack[] = [
   {
     id: "flutter", name: "Flutter", color: "#38bdf8", file: "lib/main.dart", targets: ["iOS", "Android"],
@@ -110,6 +113,7 @@ export const MOBILE: MobileStack[] = [
       "  }",
       "}",
     ],
+    builds: { 3: ["screen"], 4: ["bar"], 5: ["card", "rows"], 6: ["fab"] },
   },
   {
     id: "react-native", name: "React Native", color: "#61dafb", file: "App.tsx", targets: ["iOS", "Android"],
@@ -125,6 +129,7 @@ export const MOBILE: MobileStack[] = [
       "  );",
       "}",
     ],
+    builds: { 2: ["screen"], 3: ["bar"], 4: ["card", "rows"], 5: ["fab"] },
   },
   {
     id: "android", name: "Android", color: "#a3e635", file: "MainActivity.java", targets: ["Android"],
@@ -140,6 +145,7 @@ export const MOBILE: MobileStack[] = [
       "  }",
       "}",
     ],
+    builds: { 4: ["screen", "bar", "fab"], 5: ["card"], 6: ["rows"] },
   },
 ];
 
@@ -392,6 +398,8 @@ export const t = {
     mobileText: "Apps multiplataforma con Flutter y React Native, y apps nativas para Android.",
     mobileReload: "recarga en caliente",
     mobileTargets: "Compila para",
+    mobileOnlyAndroid: "Solo Android",
+    mobileHint: "Toca “+” para agregar un elemento",
     contactHeadline: "Construyamos algo.",
     adrAccepted: "Aceptada",
     adrDiagram: "La API responde de inmediato; el worker envía el correo y reintenta si falla.",
@@ -505,6 +513,8 @@ export const t = {
     mobileText: "Cross-platform apps with Flutter and React Native, and native Android apps.",
     mobileReload: "hot reload",
     mobileTargets: "Builds for",
+    mobileOnlyAndroid: "Android only",
+    mobileHint: "Tap “+” to add an item",
     contactHeadline: "Let's build something.",
     adrAccepted: "Accepted",
     adrDiagram: "The API responds right away; the worker sends the email and retries on failure.",

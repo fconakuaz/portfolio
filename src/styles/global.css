@@ -187,6 +187,19 @@ html.anim [data-agent-tabs] { display: flex; }
 html.anim .mobile-panel:not([data-active]) { display: none; }
 html:not(.anim) .mobile-tabs { display: none; }
 .mobile-tab[aria-selected="true"] { color: var(--color-white); border-color: var(--sc); }
+.code-line { transition: background-color .25s, box-shadow .25s; }
+.code-line[data-current], .code-line[data-builds]:hover { background: color-mix(in oklab, var(--mc) 10%, transparent); box-shadow: inset 2px 0 var(--mc); }
+.code-tag { color: var(--mc); background: color-mix(in oklab, var(--mc) 12%, transparent); }
+[data-part] { transition: outline-color .25s; outline: 1.5px solid transparent; outline-offset: 2px; }
+[data-part="screen"] { outline: none; }
+[data-part].is-lit { outline-color: var(--mc); }
+[data-screen] > :not([data-off-label]) { transition: opacity .5s, filter .5s; }
+.device[data-off] [data-screen] > :not([data-off-label]) { opacity: .3; filter: grayscale(1); }
+.device figcaption { transition: opacity .5s; }
+.device[data-off] figcaption { opacity: .4; }
+[data-off-label] { transition: opacity .5s; }
+.device[data-off] [data-off-label] { opacity: 1; }
+html:not(.anim) .mobile-hint { display: none; }
 
 /* Certificaciones: botones de filtro/vista y vista de lista */
 .cert-btn { border: 1px solid color-mix(in oklab, var(--color-white) 12%, transparent); border-radius: 999px; padding: 0.3rem 0.75rem; transition: background-color .2s, color .2s; }

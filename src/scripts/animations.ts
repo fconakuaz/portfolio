@@ -756,56 +756,115 @@ if (!reduce) {
     }, 0.3);
   }
 
-  // --- Desarrollo móvil: el código se escribe y el teléfono se reconstruye con hot reload ---
+  // --- Desarrollo móvil: cada línea de código construye su pieza en dos teléfonos ---
   const mobile = document.querySelector<HTMLElement>("[data-mobile]");
   if (mobile) {
     const tabs = $$<HTMLButtonElement>("[data-mobile-tab]", mobile);
     const panels = $$("[data-mobile-panel]", mobile);
-    const ui = $$("[data-ui]", mobile);
-    const fab = mobile.querySelector<HTMLElement>("[data-fab]")!;
-    const flash = mobile.querySelector<HTMLElement>("[data-flash]")!;
+    const devices = $$("[data-device]", mobile);
     const reload = mobile.querySelector<HTMLElement>("[data-reload]")!;
     const targets = mobile.querySelector<HTMLElement>("[data-targets]")!;
+    const LINE = 260;
     let current = 0;
     let auto = true;
     let tl: ReturnType<typeof createTimeline> | undefined;
     let timer: number | undefined;
+    const on = () => devices.filter((d) => !d.hasAttribute("data-off"));
+    /** Piezas con esos nombres en los teléfonos encendidos (o en todos). */
+    const parts = (names: string[], all = false) =>
+      (all ? devices : on()).flatMap((d) => names.flatMap((n) => $$(`[data-part="${n}"]`, d)));
+    const allParts = () => $$("[data-part]", mobile);
+    const lit = (names: string[], state: boolean) => parts(names, true).forEach((p) => p.classList.toggle("is-lit", state));
+
     const show = (i: number) => {
       current = i;
       tl?.pause();
       const tab = tabs[i];
+      const platforms = tab.dataset.platforms!.split(",");
       tabs.forEach((t, k) => t.setAttribute("aria-selected", String(k === i)));
       panels.forEach((p, k) => (k === i ? p.setAttribute("data-active", "") : p.removeAttribute("data-active")));
       mobile.style.setProperty("--mc", tab.dataset.color!);
-      targets.replaceChildren(...tab.dataset.platforms!.split(",").map((name) => {
+      devices.forEach((d) => d.toggleAttribute("data-off", !platforms.includes(d.dataset.device === "ios" ? "iOS" : "Android")));
+      targets.replaceChildren(...platforms.map((name) => {
         const el = document.createElement("span");
         el.className = "rounded-md border border-white/10 px-2 py-1 text-white";
         el.textContent = name;
         return el;
       }));
+      // Quita los elementos agregados con "+" y deja la pantalla en blanco.
+      $$("[data-added]", mobile).forEach((el) => el.remove());
+      allParts().forEach((p) => p.classList.remove("is-lit"));
+      animate(allParts(), { opacity: 0, duration: 200 });
+
       const lines = $$("[data-code-line]", panels[i]);
-      const typed = 110 * lines.length;
-      animate(ui, { opacity: 0.15, duration: 250 });
-      tl = createTimeline()
-        .add(lines, { opacity: [0, 1], translateX: [-8, 0], duration: 300, delay: stagger(110), ease: "outQuad" }, 0)
-        .add(reload, { scale: [1, 1.15, 1], duration: 450, ease: "outBack(3)" }, typed)
-        .add(flash, { opacity: [0, 0.45, 0], duration: 700, ease: "outQuad" }, typed)
-        .add(ui, { opacity: [0.15, 1], translateY: [18, 0], scale: [0.92, 1], duration: 600, delay: stagger(70), ease: "outBack(1.6)" }, typed + 100)
-        .add(fab, { rotate: [-90, 0], duration: 600, ease: "outBack(2)" }, typed + 500)
-        .add(targets.children, { opacity: [0, 1], translateY: [6, 0], duration: 300, delay: stagger(80) }, typed + 300);
+      animate(lines, { opacity: 0, duration: 0 });
+      const timeline = createTimeline();
+      tl = timeline;
+      lines.forEach((line, k) => {
+        const at = 250 + k * LINE;
+        timeline.add(line, { opacity: [0, 1], translateX: [-8, 0], duration: 260, ease: "outQuad" }, at)
+          .call(() => { lines.forEach((l) => l.removeAttribute("data-current")); line.setAttribute("data-current", ""); }, at);
+        const names = line.dataset.builds?.split(" ");
+        if (!names) return;
+        const ps = parts(names);
+        timeline.add(ps, { opacity: [0, 1], translateY: [14, 0], scale: [0.85, 1], duration: 650, delay: stagger(60), ease: "outBack(1.8)" }, at + 120)
+          .call(() => ps.forEach((p) => p.classList.add("is-lit")), at + 120)
+          .call(() => ps.forEach((p) => p.classList.remove("is-lit")), at + 900);
+      });
+      // El teléfono apagado muestra su pantalla tenue, sin construirse.
+      const off = devices.filter((d) => d.hasAttribute("data-off")).flatMap((d) => $$("[data-part]", d));
+      const flashes = on().flatMap((d) => $$("[data-flash]", d));
+      const end = 250 + lines.length * LINE;
+      if (off.length) timeline.add(off, { opacity: 1, duration: 400 }, 0);
+      timeline
+        .call(() => lines.forEach((l) => l.removeAttribute("data-current")), end)
+        .add(reload, { scale: [1, 1.15, 1], duration: 450, ease: "outBack(3)" }, end)
+        .add(flashes, { opacity: [0, 0.45, 0], duration: 700, ease: "outQuad" }, end)
+        .add(parts(["fab"]), { rotate: [0, 180], duration: 600, ease: "outBack(2)" }, end + 100)
+        .add(targets.children, { opacity: [0, 1], translateY: [6, 0], duration: 300, delay: stagger(80) }, end);
     };
     const loop = () => {
       window.clearTimeout(timer);
       if (!auto) return;
-      timer = window.setTimeout(() => { show((current + 1) % tabs.length); loop(); }, 6000);
+      timer = window.setTimeout(() => { show((current + 1) % tabs.length); loop(); }, 7500);
     };
+    const stop = () => { auto = false; window.clearTimeout(timer); };
+
     animate($$("[data-code-line]", mobile), { opacity: 0, duration: 0 });
-    animate(ui, { opacity: 0, duration: 0 });
+    animate(allParts(), { opacity: 0, duration: 0 });
     onView(mobile, () => {
       show(0);
       new IntersectionObserver(([e]) => (e.isIntersecting ? loop() : window.clearTimeout(timer))).observe(mobile);
     }, 0.3);
-    tabs.forEach((t, i) => t.addEventListener("click", () => { auto = false; window.clearTimeout(timer); show(i); }));
+    tabs.forEach((t, i) => t.addEventListener("click", () => { stop(); show(i); }));
+
+    // Pasar el cursor por una línea ilumina la pieza que construye.
+    $$("[data-code-line][data-builds]", mobile).forEach((line) => {
+      const names = line.dataset.builds!.split(" ");
+      line.addEventListener("pointerenter", () => lit(names, true));
+      line.addEventListener("pointerleave", () => lit(names, false));
+    });
+
+    // "+": agrega un elemento arriba de la lista de ese teléfono, con resorte.
+    $$<HTMLButtonElement>("[data-fab]", mobile).forEach((fab) => fab.addEventListener("click", () => {
+      const device = fab.closest<HTMLElement>("[data-device]")!;
+      if (device.hasAttribute("data-off")) return;
+      stop();
+      const list = device.querySelector<HTMLElement>("[data-rows]")!;
+      const row = list.querySelector<HTMLElement>("[data-part='rows']")!.cloneNode(true) as HTMLElement;
+      row.removeAttribute("data-part");
+      row.setAttribute("data-added", "");
+      row.style.outline = "1.5px solid var(--mc)";
+      row.style.outlineOffset = "2px";
+      list.prepend(row);
+      // Mantiene la lista corta: sale el último elemento.
+      const rows = [...list.children] as HTMLElement[];
+      if (rows.length > 5) rows.at(-1)!.remove();
+      animate(row, { opacity: [0, 1], translateX: [-30, 0], scale: [0.6, 1], duration: 700, ease: "outElastic(1, .55)" });
+      animate(rows.slice(1, 5), { translateY: [-12, 0], duration: 500, ease: "outBack(2)" });
+      animate(fab, { scale: [0.8, 1], rotate: "+=90", duration: 500, ease: "outBack(3)" });
+      window.setTimeout(() => (row.style.outlineColor = "transparent"), 700);
+    }));
   }
 
   // --- Nube y DevOps: pipeline de despliegue ---
