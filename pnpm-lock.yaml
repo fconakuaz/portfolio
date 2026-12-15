@@ -36,8 +36,8 @@ importers:
         specifier: ^7.4.14
         version: 7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
       img-auto-parallax:
-        specifier: 0.3.2
-        version: 0.3.2
+        specifier: 0.3.3
+        version: 0.3.3
       lenis:
         specifier: 1.3.30
         version: 1.3.30
@@ -512,12 +512,12 @@ packages:
     peerDependencies:
       astro: ^4 || ^5 || ^6 || ^7
 
-  '@modelcontextprotocol/core@2.4.0':
-    resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
+  '@modelcontextprotocol/core@2.5.0':
+    resolution: {integrity: sha512-rnEcZtyZm/TLb0jmeeHpq4vRGFqUWjwx/6Jrlp3Bd41xAIDD6V27h8E+551bI6NjRIBybN74dUA5rWdKlKeD4A==}
     engines: {node: '>=20'}
 
-  '@modelcontextprotocol/server@2.4.0':
-    resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
+  '@modelcontextprotocol/server@2.5.0':
+    resolution: {integrity: sha512-+dFfxiExDbgLF9rvHgEHbgXUwtl2aGjHNcnPZpnlakm8CSqGj6a47tOJhHAvyk2dwiwZurvtszEtmfrfn3iI5g==}
     engines: {node: '>=20'}
 
   '@napi-rs/wasm-runtime@1.2.7':
@@ -536,6 +536,10 @@ packages:
 
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
+
+  '@opentelemetry/api@1.9.1':
+    resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
+    engines: {node: '>=8.0.0'}
 
   '@oslojs/encoding@1.1.0':
     resolution: {integrity: sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ==}
@@ -1228,8 +1232,8 @@ packages:
   http-cache-semantics@4.3.0:
     resolution: {integrity: sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==}
 
-  img-auto-parallax@0.3.2:
-    resolution: {integrity: sha512-MqqvS92i7u2u9XEM9Jj93FK1HN8c5co6wsNSgHzBhp1cmn9KvbNsNqYz6stugwJA4v2wTO8jm30o8600jhspTw==}
+  img-auto-parallax@0.3.3:
+    resolution: {integrity: sha512-80xOuxPf1PXeQ8mBLb149c3S4J6Ojdp33Y3tzJUgSJDUvNHehlU+UPFPCySuM+GE7+yT/TAMQzj3nPPKRC9v7g==}
     engines: {node: '>=22'}
 
   iron-webcrypto@1.2.1:
@@ -2426,13 +2430,14 @@ snapshots:
     dependencies:
       astro: 7.4.14(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@modelcontextprotocol/core@2.4.0':
+  '@modelcontextprotocol/core@2.5.0':
     dependencies:
       zod: 4.6.7
 
-  '@modelcontextprotocol/server@2.4.0':
+  '@modelcontextprotocol/server@2.5.0':
     dependencies:
-      '@modelcontextprotocol/core': 2.4.0
+      '@modelcontextprotocol/core': 2.5.0
+      '@opentelemetry/api': 1.9.1
       zod: 4.6.7
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)':
@@ -2456,6 +2461,8 @@ snapshots:
     optional: true
 
   '@nodable/entities@3.1.0': {}
+
+  '@opentelemetry/api@1.9.1': {}
 
   '@oslojs/encoding@1.1.0': {}
 
@@ -3112,7 +3119,7 @@ snapshots:
 
   http-cache-semantics@4.3.0: {}
 
-  img-auto-parallax@0.3.2:
+  img-auto-parallax@0.3.3:
     dependencies:
       onnxruntime-web: 1.31.1
       vgpu: 0.6.0
@@ -3624,7 +3631,7 @@ snapshots:
 
   vgpu@0.6.0:
     dependencies:
-      '@modelcontextprotocol/server': 2.4.0
+      '@modelcontextprotocol/server': 2.5.0
       '@vgpu/adapter-mock': 0.6.0(@vgpu/adapter-node@0.6.0)
       '@vgpu/adapter-node': 0.6.0
       '@vgpu/core': 0.6.0(@vgpu/adapter-node@0.6.0)
